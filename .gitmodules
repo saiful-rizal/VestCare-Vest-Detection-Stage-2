@@ -1,0 +1,3 @@
+[submodule "dataset/proses_yolo26"]
+	path = dataset/dataset/proses_yolo26
+	url = https://github.com/talithasyahlasalsabila01/vestcare-dataset.git
