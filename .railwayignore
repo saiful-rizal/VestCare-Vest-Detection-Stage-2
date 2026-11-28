@@ -23,3 +23,13 @@ algoritma_yolo/models/*.pt
 yolo26n-seg.pt
 integrasi_dan_demonstrasi/vestcare_web/web/react/dist/
 integrasi_dan_demonstrasi/vestcare_web/supabase/.temp/
+
+!evaluasi_performa/hasil_training/
+evaluasi_performa/hasil_training/*
+!evaluasi_performa/hasil_training/runs/
+evaluasi_performa/hasil_training/runs/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/
+evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/
+evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt
