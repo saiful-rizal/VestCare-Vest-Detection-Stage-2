@@ -1,0 +1,10 @@
+path: dataset/dataset/proses_yolo26/hasil/06_dataset_yolo26_70_15_15/seg
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: pohon
+  1: lubang
+  2: orang
+  3: motor
+  4: mobil

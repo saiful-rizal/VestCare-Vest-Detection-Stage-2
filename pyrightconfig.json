@@ -1,0 +1,18 @@
+{
+  "typeCheckingMode": "basic",
+  "extraPaths": [
+    "algoritma_yolo",
+    "dataset/dataset/proses_yolo26/scripts",
+    "evaluasi_performa/perbandingan_yolo11n-yolo26n/scripts",
+    "integrasi_dan_demonstrasi/vestcare_web",
+    "integrasi_dan_demonstrasi/vestcare_web/library",
+    "fuzzy_sugeno"
+  ],
+  "exclude": [
+    "**/.venv/**",
+    "**/node_modules/**",
+    "**/evaluasi_performa/arsip/**",
+    "**/archive/**",
+    "**/VestCare-Vest-Detection-Stage-2 (1)2/**"
+  ]
+}

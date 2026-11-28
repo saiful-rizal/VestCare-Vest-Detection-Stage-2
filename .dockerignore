@@ -12,16 +12,27 @@ node_modules/
 **/.env
 **/.env.*
 **/secrets.h
-data/archive/
-data/datasets/
-data/results/
-vestcare-dataset/
+evaluasi_performa/arsip/
+evaluasi_performa/hasil_training/
+dataset/dataset/
 # Runtime: simpan hanya pustaka suara Ardi di image; riwayat & cache lain
 # tetap ditulis saat container berjalan (dan bisa dipasang volume).
 data/runtime/*
 !data/runtime/audio/
 !data/runtime/audio/**
-models/*.pt
-!models/best.pt
+algoritma_yolo/models/*.pt
+!algoritma_yolo/models/best.pt
 yolo26n-seg.pt
-web/react/dist/
+integrasi_dan_demonstrasi/vestcare_web/web/react/dist/
+integrasi_dan_demonstrasi/vestcare_web/supabase/.temp/
+
+# Include only the API checkpoint from the otherwise-excluded training outputs.
+!evaluasi_performa/hasil_training/
+evaluasi_performa/hasil_training/*
+!evaluasi_performa/hasil_training/runs/
+evaluasi_performa/hasil_training/runs/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/
+evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/
+evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/*
+!evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt
