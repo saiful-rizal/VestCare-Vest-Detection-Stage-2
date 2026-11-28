@@ -12,6 +12,7 @@ node_modules/
 **/.env
 **/.env.*
 **/secrets.h
+**/secrets.h.backup
 evaluasi_performa/arsip/
 evaluasi_performa/hasil_training/
 dataset/dataset/

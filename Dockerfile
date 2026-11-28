@@ -17,7 +17,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     VEST_ENABLE_LAN_DISCOVERY=0 \
     FORWARDED_ALLOW_IPS=* \
-    MPLCONFIGDIR=/tmp/matplotlib
+    MPLCONFIGDIR=/tmp/matplotlib \
+    PYTHONPATH=/app/integrasi_dan_demonstrasi
 
 WORKDIR /app
 

@@ -62,6 +62,7 @@ data/
 .env.local
 .env.*.local
 /integrasi_dan_demonstrasi/hardware/arduino/esp32_s3/secrets.h
+**/secrets.h.backup
 
 # Data runtime terpilih yang sebelumnya sudah dilacak.
 !data/
