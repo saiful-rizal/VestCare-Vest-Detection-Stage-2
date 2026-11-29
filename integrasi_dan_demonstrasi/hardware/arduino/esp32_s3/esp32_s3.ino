@@ -64,8 +64,8 @@ const uint16_t PORT_DISCOVERY_CLIENT = 4212;
 #define GPS_RX_PIN  41
 #define GPS_TX_PIN  42
 #define GPS_BAUD    9600
-// Fix tetap dianggap aktif lebih lama saat satu atau dua kalimat NMEA terlewat.
-const unsigned long GPS_FIX_MAX_AGE_MS = 15000UL;
+// Hanya satu atau dua paket NMEA yang boleh terlewat.
+const unsigned long GPS_FIX_MAX_AGE_MS = 5000UL;
 
 const unsigned long JEDA_TELEMETRI = 250;
 const unsigned long JEDA_UPLOAD_FRAME_MS = 75;
@@ -1224,6 +1224,16 @@ void printGPS() {
         Serial.print(gps.location.lat(), 6);
         Serial.print(" lng=");
         Serial.print(gps.location.lng(), 6);
+        if (gps.speed.isValid()) {
+            Serial.print(" spd=");
+            Serial.print(gps.speed.kmph(), 1);
+            Serial.print("km/h");
+        }
+        if (gps.course.isValid()) {
+            Serial.print(" course=");
+            Serial.print(gps.course.deg(), 0);
+            Serial.print("deg");
+        }
         Serial.print(" hdop=");
         Serial.println(gps.hdop.isValid() ? gps.hdop.hdop() : 0.0, 1);
         Serial.print("[GPS] Maps: https://www.google.com/maps?q=");
@@ -1298,6 +1308,7 @@ void telemetriTask(void *pvParameters) {
             p += ",\"lng\":" + String(gps.location.lng(), 6);
             p += ",\"alt\":" + String(gps.altitude.isValid() ? gps.altitude.meters() : 0.0, 1);
             p += ",\"spd\":" + String(gps.speed.isValid() ? gps.speed.kmph() : 0.0, 1);
+            p += ",\"course\":" + String(gps.course.isValid() ? gps.course.deg() : 0.0, 1);
             p += ",\"hdop\":" + String(gps.hdop.isValid() ? gps.hdop.hdop() : 0.0, 1);
         }
 

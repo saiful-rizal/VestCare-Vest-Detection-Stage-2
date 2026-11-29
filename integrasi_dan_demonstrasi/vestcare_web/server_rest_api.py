@@ -1676,6 +1676,7 @@ class MasukanTelemetri(BaseModel):
     lng: Optional[float] = Field(None, ge=-180, le=180, allow_inf_nan=False, description="longitude dari GPS dalam derajat")
     alt: Optional[float] = Field(None, allow_inf_nan=False, description="ketinggian (meter)")
     spd: Optional[float] = Field(None, allow_inf_nan=False, description="kecepatan (km/jam)")
+    course: Optional[float] = Field(None, allow_inf_nan=False, description="arah gerak GPS dalam derajat")
     sat: Optional[int] = Field(None, description="jumlah satelit terkunci")
     hdop: Optional[float] = Field(None, allow_inf_nan=False, description="horizontal dilution of precision")
     fix: Optional[bool] = Field(None, description="apakah GPS fix lock valid")
@@ -1703,6 +1704,7 @@ async def telemetri_masuk(
         "lng": float(lng) if gps_fix and lng is not None else None,
         "alt": float(m.alt) if m.alt is not None else None,
         "spd": float(m.spd) if m.spd is not None else None,
+        "course": float(m.course) if m.course is not None else None,
         "sat": int(m.sat or 0),
         "hdop": float(m.hdop or 0.0),
         "fix": gps_fix,
