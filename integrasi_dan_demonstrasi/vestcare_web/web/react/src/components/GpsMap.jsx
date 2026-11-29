@@ -104,7 +104,7 @@ function vestMarkerIcon(maps) {
 function buildVestInfo(position, telemetry) {
   if (!position) {
     return `<div style="font-family:system-ui,sans-serif;font-size:13px;color:#4a201b;min-width:190px">
-      <strong>Menunggu GPS fix</strong><br/>Rompi belum mengirim koordinat valid.
+      <strong>Menunggu lokasi</strong><br/>Koordinat belum tersedia.
     </div>`;
   }
 
@@ -165,7 +165,6 @@ function detectionPoint(detection, origin, index) {
 function GoogleMapCanvas({
   apiKey,
   position,
-  phonePosition,
   telemetry,
   detections,
   trail,
@@ -180,7 +179,6 @@ function GoogleMapCanvas({
   const tilt3dRef = useRef(tilt3d);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
-  const phoneMarkerRef = useRef(null);
   const circleRef = useRef(null);
   const trailRef = useRef(null);
   const infoRef = useRef(null);
@@ -233,27 +231,10 @@ function GoogleMapCanvas({
         markerRef.current = new maps.Marker({
           map,
           position: { lat: center.lat, lng: center.lng },
-          title: positionRef.current?.source === "phone"
-            ? "Lokasi HP"
-            : "Posisi rompi VestCare",
+          title: "Lokasi",
           icon: vestMarkerIcon(maps),
           visible: false,
           zIndex: 500,
-        });
-        phoneMarkerRef.current = new maps.Marker({
-          map,
-          position: { lat: center.lat, lng: center.lng },
-          title: "Posisi HP",
-          icon: {
-            path: maps.SymbolPath.CIRCLE,
-            scale: 8,
-            fillColor: "#1976d2",
-            fillOpacity: 1,
-            strokeColor: "#ffffff",
-            strokeWeight: 2,
-          },
-          visible: false,
-          zIndex: 600,
         });
         circleRef.current = new maps.Circle({
           map,
@@ -297,7 +278,6 @@ function GoogleMapCanvas({
       infoRef.current?.close();
       mapRef.current = null;
       markerRef.current = null;
-      phoneMarkerRef.current = null;
       circleRef.current = null;
       trailRef.current = null;
       infoRef.current = null;
@@ -320,9 +300,7 @@ function GoogleMapCanvas({
     const point = { lat: position.lat, lng: position.lng };
     markerRef.current?.setPosition(point);
     markerRef.current?.setTitle(
-      position.source === "phone"
-        ? "Lokasi HP"
-        : "Posisi rompi VestCare"
+      "Lokasi"
     );
     markerRef.current?.setVisible(true);
     circleRef.current?.setCenter(point);
@@ -342,11 +320,6 @@ function GoogleMapCanvas({
       if (moved) map?.setCenter(point);
     }
   }, [ready, follow, position, position?.accuracy, telemetry?.hdop]);
-
-  useEffect(() => {
-    if (!ready) return;
-    phoneMarkerRef.current?.setVisible(false);
-  }, [ready, phonePosition, position]);
 
   useEffect(() => {
     if (!ready || !trailRef.current) return;
@@ -442,8 +415,6 @@ function Metric({ label, value, sub, tone, icon }) {
 
 export default function GpsMap({
   position,
-  phonePosition = null,
-  phonePositionError = null,
   detections = [],
   telemetry,
   trail = [],
@@ -467,31 +438,7 @@ export default function GpsMap({
     setFollow(true);
   }, []);
 
-  const phoneFallback = Boolean(position?.source === "phone");
-  const gpsFix = Boolean(telemetry?.online && telemetry?.fix && position && !phoneFallback);
-  const gpsTone = gpsFix ? "safe" : telemetry?.online ? "warn" : telemetry?.updatedAt ? "danger" : "idle";
-  const gpsLabel = phoneFallback
-    ? "Lokasi HP"
-    : gpsFix
-      ? "GPS fix"
-      : telemetry?.online
-        ? "GPS belum fix"
-        : telemetry?.updatedAt
-          ? "GPS terputus"
-          : "Menunggu GPS";
   const hasTelemetry = Boolean(telemetry?.updatedAt || telemetry?.fix || telemetry?.terbaca);
-  const gpsHeaderMessage = telemetry?.online
-    ? "GPS belum fix · bawa rompi ke area terbuka"
-    : hasTelemetry
-      ? "Menunggu data GPS dari rompi"
-      : "Menunggu data dari rompi";
-  const gpsWaitMessage = telemetry?.online
-    ? "GPS belum mendapat koordinat. GPS sulit menerima sinyal di dalam ruangan; bawa rompi ke area terbuka dan pastikan antena/modul GPS terhubung."
-    : hasTelemetry
-      ? "Data GPS dari rompi terputus. Periksa koneksi perangkat."
-      : "Menunggu data dari sensor GPS ESP32-S3.";
-  const deviceTone = telemetry?.online ? "safe" : hasTelemetry ? "danger" : "idle";
-  const deviceLabel = telemetry?.online ? "Rompi online" : hasTelemetry ? "Rompi offline" : "Rompi belum kirim data";
 
   const ageSeconds = telemetry?.updatedAt
     ? Math.max(0, Math.round((now - telemetry.updatedAt) / 1000))
@@ -517,7 +464,7 @@ export default function GpsMap({
     <section className="vc-panel" id="peta" aria-labelledby="peta-title">
       <div className="vc-panel-head">
         <div>
-          <h2 className="vc-panel-title" id="peta-title">Lokasi rompi</h2>
+          <h2 className="vc-panel-title" id="peta-title">Lokasi</h2>
           <p className="vc-coords">
             <Icon name="pin" size={15} />
             {position ? (
@@ -526,21 +473,17 @@ export default function GpsMap({
                 {position.updated ? <span>· {position.updated}</span> : null}
               </>
             ) : (
-              <span>{gpsHeaderMessage}</span>
+              <span>Mencari lokasi</span>
             )}
           </p>
-        </div>
-        <div className="vc-pills">
-          <StatusPill tone={gpsTone}>{gpsLabel}</StatusPill>
-          <StatusPill tone={deviceTone}>{deviceLabel}</StatusPill>
         </div>
       </div>
 
       <div className="vc-map-wrap">
         {!position ? (
           <div className="vc-map-empty" role="status">
-            <strong>{telemetry?.online ? "Koordinat GPS belum terdeteksi" : "Menunggu sensor GPS"}</strong>
-            <span>{gpsWaitMessage}</span>
+            <strong>Mencari lokasi</strong>
+            <span>Izinkan akses lokasi pada browser.</span>
           </div>
         ) : useEmbed ? (
           <GoogleMapEmbed
@@ -552,7 +495,6 @@ export default function GpsMap({
           <GoogleMapCanvas
             apiKey={config.apiKey}
             position={position}
-            phonePosition={phonePosition}
             telemetry={telemetry}
             detections={detections}
             trail={trail}
