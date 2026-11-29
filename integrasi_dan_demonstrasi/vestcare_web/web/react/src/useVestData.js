@@ -156,6 +156,52 @@ function readMapConfig(payload) {
 export default function useVestData() {
   const [state, setState] = useState(initialState);
 
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setState((current) => ({
+        ...current,
+        phonePositionError: "Browser tidak mendukung lokasi HP.",
+      }));
+      return undefined;
+    }
+
+    const watcher = navigator.geolocation.watchPosition(
+      (result) => {
+        const lat = numberOrNull(result.coords.latitude);
+        const lng = numberOrNull(result.coords.longitude);
+        if (!validCoordinate(lat, lng)) return;
+        setState((current) => ({
+          ...current,
+          phonePosition: {
+            lat,
+            lng,
+            accuracy: numberOrNull(result.coords.accuracy),
+            updatedAt: result.timestamp || Date.now(),
+          },
+          phonePositionError: null,
+        }));
+      },
+      (error) => {
+        const message = error.code === 1
+          ? "Izin lokasi HP ditolak."
+          : error.code === 2
+            ? "Lokasi HP tidak tersedia."
+            : "Lokasi HP timeout.";
+        setState((current) => ({
+          ...current,
+          phonePositionError: message,
+        }));
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 1000,
+        timeout: 10000,
+      },
+    );
+
+    return () => navigator.geolocation.clearWatch(watcher);
+  }, []);
+
   // Konfigurasi peta (kunci Google Maps bisa diisi lewat .env server tanpa rebuild).
   useEffect(() => {
     let active = true;

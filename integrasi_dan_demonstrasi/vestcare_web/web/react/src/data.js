@@ -25,6 +25,8 @@ export const DEFAULT_MAP_CONFIG = {
 export const initialState = {
   device: { online: false, battery: null, name: null, studentName: null, school: null },
   position: null,
+  phonePosition: null,
+  phonePositionError: null,
   detections: [],
   detectionsUpdatedAt: 0,
   history: [],

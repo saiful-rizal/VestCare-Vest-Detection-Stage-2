@@ -27,6 +27,8 @@ export default function App() {
   const [{
     device,
     position,
+    phonePosition,
+    phonePositionError,
     detections,
     history,
     telemetry,
@@ -116,6 +118,8 @@ export default function App() {
         <div className="vc-grid">
           <GpsMap
             position={position}
+            phonePosition={phonePosition}
+            phonePositionError={phonePositionError}
             detections={detections}
             telemetry={telemetry}
             trail={trail}

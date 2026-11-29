@@ -11,6 +11,15 @@ const DETECTION_COLORS = {
   Rendah: COLOR.Rendah,
 };
 
+function validCoordinateForMap(lat, lng) {
+  return Number.isFinite(Number(lat))
+    && Number.isFinite(Number(lng))
+    && Number(lat) >= -90
+    && Number(lat) <= 90
+    && Number(lng) >= -180
+    && Number(lng) <= 180;
+}
+
 let googleMapsPromise = null;
 let googleMapsKey = "";
 
@@ -156,6 +165,7 @@ function detectionPoint(detection, origin, index) {
 function GoogleMapCanvas({
   apiKey,
   position,
+  phonePosition,
   telemetry,
   detections,
   trail,
@@ -170,6 +180,7 @@ function GoogleMapCanvas({
   const tilt3dRef = useRef(tilt3d);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
+  const phoneMarkerRef = useRef(null);
   const circleRef = useRef(null);
   const trailRef = useRef(null);
   const infoRef = useRef(null);
@@ -227,6 +238,21 @@ function GoogleMapCanvas({
           visible: false,
           zIndex: 500,
         });
+        phoneMarkerRef.current = new maps.Marker({
+          map,
+          position: { lat: center.lat, lng: center.lng },
+          title: "Posisi HP",
+          icon: {
+            path: maps.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: "#1976d2",
+            fillOpacity: 1,
+            strokeColor: "#ffffff",
+            strokeWeight: 2,
+          },
+          visible: false,
+          zIndex: 600,
+        });
         circleRef.current = new maps.Circle({
           map,
           center: { lat: center.lat, lng: center.lng },
@@ -269,6 +295,7 @@ function GoogleMapCanvas({
       infoRef.current?.close();
       mapRef.current = null;
       markerRef.current = null;
+      phoneMarkerRef.current = null;
       circleRef.current = null;
       trailRef.current = null;
       infoRef.current = null;
@@ -304,6 +331,17 @@ function GoogleMapCanvas({
       if (moved) map?.setCenter(point);
     }
   }, [ready, follow, position, telemetry?.hdop]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!phonePosition || !validCoordinateForMap(phonePosition.lat, phonePosition.lng)) {
+      phoneMarkerRef.current?.setVisible(false);
+      return;
+    }
+    const point = { lat: phonePosition.lat, lng: phonePosition.lng };
+    phoneMarkerRef.current?.setPosition(point);
+    phoneMarkerRef.current?.setVisible(true);
+  }, [ready, phonePosition]);
 
   useEffect(() => {
     if (!ready || !trailRef.current) return;
@@ -397,7 +435,15 @@ function Metric({ label, value, sub, tone, icon }) {
   );
 }
 
-export default function GpsMap({ position, detections = [], telemetry, trail = [], mapConfig }) {
+export default function GpsMap({
+  position,
+  phonePosition = null,
+  phonePositionError = null,
+  detections = [],
+  telemetry,
+  trail = [],
+  mapConfig,
+}) {
   const config = mapConfig || DEFAULT_MAP_CONFIG;
   const [follow, setFollow] = useState(true);
   const [tilt3d, setTilt3d] = useState(true);
@@ -498,6 +544,7 @@ export default function GpsMap({ position, detections = [], telemetry, trail = [
           <GoogleMapCanvas
             apiKey={config.apiKey}
             position={position}
+            phonePosition={phonePosition}
             telemetry={telemetry}
             detections={detections}
             trail={trail}
