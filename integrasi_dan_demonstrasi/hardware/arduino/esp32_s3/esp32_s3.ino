@@ -64,7 +64,8 @@ const uint16_t PORT_DISCOVERY_CLIENT = 4212;
 #define GPS_RX_PIN  41
 #define GPS_TX_PIN  42
 #define GPS_BAUD    9600
-const unsigned long GPS_FIX_MAX_AGE_MS = 5000UL;
+// Fix tetap dianggap aktif lebih lama saat satu atau dua kalimat NMEA terlewat.
+const unsigned long GPS_FIX_MAX_AGE_MS = 15000UL;
 
 const unsigned long JEDA_TELEMETRI = 250;
 const unsigned long JEDA_UPLOAD_FRAME_MS = 75;
@@ -1389,7 +1390,7 @@ void gpsTask(void *pvParameters) {
             xSemaphoreGive(gpsMutex);
         }
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(2));
     }
 }
 
