@@ -66,7 +66,7 @@ const uint16_t PORT_DISCOVERY_CLIENT = 4212;
 #define GPS_BAUD    9600
 const unsigned long GPS_FIX_MAX_AGE_MS = 5000UL;
 
-const unsigned long JEDA_TELEMETRI = 1000;
+const unsigned long JEDA_TELEMETRI = 250;
 const unsigned long JEDA_UPLOAD_FRAME_MS = 75;
 const float SUHU_UDARA = 28.0f;
 const float JARAK_MIN_M = 0.05f;

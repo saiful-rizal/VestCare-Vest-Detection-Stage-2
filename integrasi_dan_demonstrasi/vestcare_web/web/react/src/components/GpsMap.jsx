@@ -301,7 +301,7 @@ function GoogleMapCanvas({
       const moved = !center
         || Math.abs(center.lat() - position.lat) > 1e-6
         || Math.abs(center.lng() - position.lng) > 1e-6;
-      if (moved) map?.panTo(point);
+      if (moved) map?.setCenter(point);
     }
   }, [ready, follow, position, telemetry?.hdop]);
 

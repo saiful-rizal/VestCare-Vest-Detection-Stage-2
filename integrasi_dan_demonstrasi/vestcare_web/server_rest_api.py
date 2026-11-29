@@ -1333,7 +1333,7 @@ def _sinkronisasi_telemetri_supabase(data: JsonRecord) -> None:
             pass
 
     if data.get("fix") and data.get("lat") is not None and data.get("lng") is not None:
-        if now - latest_gps_log_at >= 5.0:
+        if now - latest_gps_log_at >= 1.0:
             latest_gps_log_at = now
             payload_gps: list[JsonRecord] = [{
                 "device_id": device_id,
@@ -1775,7 +1775,7 @@ async def telemetri_stream(
             elif sekarang - detak_terakhir >= 15.0:
                 yield ": keep-alive\n\n"
                 detak_terakhir = sekarang
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(0.25)
 
     return StreamingResponse(
         peristiwa(),
