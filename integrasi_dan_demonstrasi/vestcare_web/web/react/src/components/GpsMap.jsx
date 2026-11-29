@@ -334,14 +334,8 @@ function GoogleMapCanvas({
 
   useEffect(() => {
     if (!ready) return;
-    if (!phonePosition || !validCoordinateForMap(phonePosition.lat, phonePosition.lng)) {
-      phoneMarkerRef.current?.setVisible(false);
-      return;
-    }
-    const point = { lat: phonePosition.lat, lng: phonePosition.lng };
-    phoneMarkerRef.current?.setPosition(point);
-    phoneMarkerRef.current?.setVisible(true);
-  }, [ready, phonePosition]);
+    phoneMarkerRef.current?.setVisible(false);
+  }, [ready, phonePosition, position]);
 
   useEffect(() => {
     if (!ready || !trailRef.current) return;
@@ -462,15 +456,18 @@ export default function GpsMap({
     setFollow(true);
   }, []);
 
-  const gpsFix = Boolean(telemetry?.online && telemetry?.fix && position);
+  const phoneFallback = Boolean(position?.source === "phone");
+  const gpsFix = Boolean(telemetry?.online && telemetry?.fix && position && !phoneFallback);
   const gpsTone = gpsFix ? "safe" : telemetry?.online ? "warn" : telemetry?.updatedAt ? "danger" : "idle";
-  const gpsLabel = gpsFix
-    ? "GPS fix"
-    : telemetry?.online
-      ? "GPS belum fix"
-      : telemetry?.updatedAt
-        ? "GPS terputus"
-        : "Menunggu GPS";
+  const gpsLabel = phoneFallback
+    ? "Lokasi HP"
+    : gpsFix
+      ? "GPS fix"
+      : telemetry?.online
+        ? "GPS belum fix"
+        : telemetry?.updatedAt
+          ? "GPS terputus"
+          : "Menunggu GPS";
   const hasTelemetry = Boolean(telemetry?.updatedAt || telemetry?.fix || telemetry?.terbaca);
   const gpsHeaderMessage = telemetry?.online
     ? "GPS belum fix · bawa rompi ke area terbuka"

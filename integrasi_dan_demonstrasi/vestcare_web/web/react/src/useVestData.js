@@ -178,6 +178,15 @@ export default function useVestData() {
             accuracy: numberOrNull(result.coords.accuracy),
             updatedAt: result.timestamp || Date.now(),
           },
+          position: current.telemetry?.fix
+            ? current.position
+            : {
+              lat,
+              lng,
+              accuracy: numberOrNull(result.coords.accuracy),
+              updated: formatTime(result.timestamp || Date.now()),
+              source: "phone",
+            },
           phonePositionError: null,
         }));
       },
@@ -236,11 +245,17 @@ export default function useVestData() {
       if (!telemetry) return;
 
       setState((current) => {
-        const position = telemetry.online && telemetry.fix
+        const sensorPosition = telemetry.online && telemetry.fix
           ? {
             lat: telemetry.lat,
             lng: telemetry.lng,
             updated: telemetry.waktu || formatTime(Date.now()),
+          }
+          : null;
+        const position = sensorPosition || current.phonePosition
+          ? {
+            ...(sensorPosition || current.phonePosition),
+            source: sensorPosition ? "gps" : "phone",
           }
           : null;
 
@@ -384,7 +399,9 @@ export default function useVestData() {
 
           const position = telemetryFresh
             ? current.position
-            : null;
+            : (current.phonePosition
+              ? { ...current.phonePosition, source: "phone" }
+              : null);
 
           let nextDevice = device ? { ...current.device, ...device } : current.device;
           if (!nextDevice.id && !nextDevice.name) {
