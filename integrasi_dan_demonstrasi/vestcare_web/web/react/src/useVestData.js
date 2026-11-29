@@ -7,7 +7,7 @@ import { getJson } from "./api";
 // Server-Sent Events agar peta bergerak seketika, sementara polling 1 detik tetap
 // berjalan untuk mengatasi buffering SSE pada tunnel.
 const RISK_RANK = { BAHAYA: 3, WASPADA: 2, INFO: 1, AMAN: 0 };
-const MAX_TRAIL = 300;
+const MAX_TRAIL = 1000;
 const TELEMETRI_POLL_MS = 250;
 const DASHBOARD_POLL_MS = 10000;
 const TELEMETRI_STALE_MS = 15000;

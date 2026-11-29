@@ -142,7 +142,7 @@ esp32_frame_sequence = 0
 esp32_frame_updated_at = 0.0
 
 TELEMETRI_JALUR_LOCK = threading.Lock()
-TELEMETRI_JALUR: deque[dict[str, Any]] = deque(maxlen=300)
+TELEMETRI_JALUR: deque[dict[str, Any]] = deque(maxlen=1000)
 
 
 def api_key_is_configured(value: Optional[str]) -> bool:
@@ -1384,7 +1384,6 @@ def _baca_riwayat(limit: int) -> JsonRecord:
 
 
 def _catat_jalur(data: JsonRecord) -> None:
-    pass
     if not data.get("fix") or data.get("lat") is None or data.get("lng") is None:
         return
     try:
