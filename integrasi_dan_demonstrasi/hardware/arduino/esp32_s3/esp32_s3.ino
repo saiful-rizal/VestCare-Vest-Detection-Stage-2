@@ -85,6 +85,37 @@ const float TOLERANSI_SEBARAN_M = 0.03f;
 TinyGPSPlus gps;
 HardwareSerial GPSSerial(1);
 SemaphoreHandle_t gpsMutex = NULL;
+static char gpsNmeaLine[128];
+static size_t gpsNmeaLineLength = 0;
+static int gpsGgaFixQuality = 0;
+static int gpsGgaSatellites = -1;
+
+void prosesKalimatGGA(const char *line) {
+    if (strstr(line, "GGA") == NULL) {
+        return;
+    }
+
+    char copy[128];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+
+    char *field[15] = {0};
+    int count = 0;
+    char *cursor = copy;
+    while (cursor != NULL && count < 15) {
+        field[count++] = cursor;
+        cursor = strchr(cursor, ',');
+        if (cursor != NULL) {
+            *cursor = '\0';
+            cursor++;
+        }
+    }
+
+    if (count > 7) {
+        gpsGgaFixQuality = atoi(field[6]);
+        gpsGgaSatellites = atoi(field[7]);
+    }
+}
 #endif
 
 const char* DEVICE_ID = "esp32s3-camera";
@@ -1380,6 +1411,17 @@ void gpsTask(void *pvParameters) {
             char c = GPSSerial.read();
             xSemaphoreTake(gpsMutex, portMAX_DELAY);
             gps.encode(c);
+
+            if (c == '\n') {
+                if (gpsNmeaLineLength > 0) {
+                    gpsNmeaLine[gpsNmeaLineLength] = '\0';
+                    prosesKalimatGGA(gpsNmeaLine);
+                }
+                gpsNmeaLineLength = 0;
+            } else if (c != '\r' && gpsNmeaLineLength < sizeof(gpsNmeaLine) - 1) {
+                gpsNmeaLine[gpsNmeaLineLength++] = c;
+            }
+
             xSemaphoreGive(gpsMutex);
         }
 
@@ -1402,11 +1444,15 @@ bool gpsFixValid() {
 void printGPS() {
     const unsigned long chars = gps.charsProcessed();
     const unsigned long validNmea = gps.passedChecksum();
+    const int sat = gps.satellites.isValid()
+        ? (int)gps.satellites.value()
+        : gpsGgaSatellites;
     Serial.printf(
-        "[GPS] RX=%lu NMEA_OK=%lu checksum_error=%lu sat=",
+        "[GPS] RX=%lu NMEA_OK=%lu checksum_error=%lu GGA_fix=%d sat=",
         chars, validNmea, gps.failedChecksum()
+        , gpsGgaFixQuality
     );
-    if (gps.satellites.isValid()) Serial.print(gps.satellites.value());
+    if (sat >= 0) Serial.print(sat);
     else Serial.print("-");
 
     if (gpsFixValid()) {
@@ -1424,9 +1470,9 @@ void printGPS() {
         Serial.println(" | tidak ada data UART. Cek TX GPS -> GPIO41, GND, power, dan baud 9600.");
     } else if (validNmea == 0) {
         Serial.println(" | data masuk tetapi NMEA tidak valid. Cek baud, sambungan, dan level tegangan.");
-    } else if (!gps.satellites.isValid()) {
+    } else if (!gps.satellites.isValid() && gpsGgaSatellites < 0) {
         Serial.println(" | NMEA valid tetapi kalimat GGA satelit belum diterima. Cek output NMEA modul.");
-    } else if (gps.satellites.value() == 0) {
+    } else if (sat == 0) {
         Serial.println(" | GGA diterima, sat=0. Pindahkan antena ke area terbuka.");
     } else {
         Serial.println(" | satelit terdeteksi, menunggu posisi fix. Letakkan antena di area terbuka.");
@@ -1478,7 +1524,11 @@ void telemetriTask(void *pvParameters) {
         p += ",\"fix\":";
         p += fix ? "true" : "false";
         p += ",\"sat\":";
-        p += String(gps.satellites.isValid() ? (int)gps.satellites.value() : 0);
+        p += String(
+            gps.satellites.isValid()
+                ? (int)gps.satellites.value()
+                : (gpsGgaSatellites >= 0 ? gpsGgaSatellites : 0)
+        );
         if (fix) {
             p += ",\"lat\":" + String(gps.location.lat(), 6);
             p += ",\"lng\":" + String(gps.location.lng(), 6);
