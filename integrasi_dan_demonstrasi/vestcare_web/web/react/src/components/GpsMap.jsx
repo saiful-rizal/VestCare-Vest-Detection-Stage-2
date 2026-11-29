@@ -233,7 +233,9 @@ function GoogleMapCanvas({
         markerRef.current = new maps.Marker({
           map,
           position: { lat: center.lat, lng: center.lng },
-          title: "Posisi rompi VestCare",
+          title: positionRef.current?.source === "phone"
+            ? "Lokasi HP"
+            : "Posisi rompi VestCare",
           icon: vestMarkerIcon(maps),
           visible: false,
           zIndex: 500,
@@ -317,9 +319,18 @@ function GoogleMapCanvas({
     if (!ready || !position) return;
     const point = { lat: position.lat, lng: position.lng };
     markerRef.current?.setPosition(point);
+    markerRef.current?.setTitle(
+      position.source === "phone"
+        ? "Lokasi HP"
+        : "Posisi rompi VestCare"
+    );
     markerRef.current?.setVisible(true);
     circleRef.current?.setCenter(point);
-    circleRef.current?.setRadius(accuracyRadius(telemetry?.hdop));
+    circleRef.current?.setRadius(
+      position.source === "phone"
+        ? Math.max(5, Number(position.accuracy) || 20)
+        : accuracyRadius(telemetry?.hdop)
+    );
     circleRef.current?.setVisible(true);
 
     if (follow) {
@@ -330,7 +341,7 @@ function GoogleMapCanvas({
         || Math.abs(center.lng() - position.lng) > 1e-6;
       if (moved) map?.setCenter(point);
     }
-  }, [ready, follow, position, telemetry?.hdop]);
+  }, [ready, follow, position, position?.accuracy, telemetry?.hdop]);
 
   useEffect(() => {
     if (!ready) return;
