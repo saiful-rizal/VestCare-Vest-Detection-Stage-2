@@ -60,6 +60,7 @@ const uint16_t PORT_DISCOVERY_CLIENT = 4212;
 
 #define TRIG_PIN    21
 #define ECHO_PIN    47
+// Hubungkan TX GPS ke GPIO41 (RX ESP32); GPIO42 adalah TX ESP32 ke RX GPS.
 #define GPS_RX_PIN  41
 #define GPS_TX_PIN  42
 #define GPS_BAUD    9600
@@ -1369,7 +1370,10 @@ void ultrasonikTask(void *pvParameters) {
 #endif
 
 #if ENABLE_GPS
+void printGPS();
+
 void gpsTask(void *pvParameters) {
+    unsigned long laporanTerakhir = 0;
     while (true) {
         while (GPSSerial.available() > 0) {
             char c = GPSSerial.read();
@@ -1377,6 +1381,14 @@ void gpsTask(void *pvParameters) {
             gps.encode(c);
             xSemaphoreGive(gpsMutex);
         }
+
+        if (millis() - laporanTerakhir >= 1000) {
+            laporanTerakhir = millis();
+            xSemaphoreTake(gpsMutex, portMAX_DELAY);
+            printGPS();
+            xSemaphoreGive(gpsMutex);
+        }
+
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
@@ -1387,7 +1399,12 @@ bool gpsFixValid() {
 }
 
 void printGPS() {
-    Serial.printf("[GPS] char=%u sat=", (unsigned int)gps.charsProcessed());
+    const unsigned long chars = gps.charsProcessed();
+    const unsigned long validNmea = gps.passedChecksum();
+    Serial.printf(
+        "[GPS] RX=%lu NMEA_OK=%lu checksum_error=%lu sat=",
+        chars, validNmea, gps.failedChecksum()
+    );
     if (gps.satellites.isValid()) Serial.print(gps.satellites.value());
     else Serial.print("-");
 
@@ -1402,10 +1419,16 @@ void printGPS() {
         Serial.print(gps.location.lat(), 6);
         Serial.print(",");
         Serial.println(gps.location.lng(), 6);
-    } else if (millis() > 5000 && gps.charsProcessed() < 10) {
-        Serial.println(" | tidak ada data. Cek kabel TX/RX dan power.");
+    } else if (chars == 0) {
+        Serial.println(" | tidak ada data UART. Cek TX GPS -> GPIO41, GND, power, dan baud 9600.");
+    } else if (validNmea == 0) {
+        Serial.println(" | data masuk tetapi NMEA tidak valid. Cek baud, sambungan, dan level tegangan.");
+    } else if (!gps.satellites.isValid()) {
+        Serial.println(" | NMEA valid tetapi kalimat GGA satelit belum diterima. Cek output NMEA modul.");
+    } else if (gps.satellites.value() == 0) {
+        Serial.println(" | GGA diterima, sat=0. Pindahkan antena ke area terbuka.");
     } else {
-        Serial.println(" | belum fix. GPS sulit menerima sinyal di dalam ruangan; pindahkan ke area terbuka.");
+        Serial.println(" | satelit terdeteksi, menunggu posisi fix. Letakkan antena di area terbuka.");
     }
 }
 #endif
@@ -1446,10 +1469,8 @@ void telemetriTask(void *pvParameters) {
 #if ENABLE_GPS
         xSemaphoreTake(gpsMutex, portMAX_DELAY);
 
-        printGPS();
-
         const bool fix = gpsFixValid();
-        const bool terbaca = gps.charsProcessed() > 10;
+        const bool terbaca = gps.passedChecksum() > 0;
 
         p += ",\"terbaca\":";
         p += terbaca ? "true" : "false";
@@ -1494,6 +1515,26 @@ void setup() {
 
     Serial.println();
     Serial.println("ESP32-S3 VestCare OBJECT DETECTOR (kamera + telemetri)");
+
+#if ENABLE_GPS
+    gpsMutex = xSemaphoreCreateMutex();
+    if (gpsMutex == NULL) {
+        Serial.println("[GPS] Gagal membuat mutex GPS.");
+        return;
+    }
+    GPSSerial.setRxBufferSize(4096);
+    GPSSerial.begin(GPS_BAUD, SERIAL_8N1, GPS_RX_PIN, GPS_TX_PIN);
+    const BaseType_t tugasGps =
+        xTaskCreatePinnedToCore(gpsTask, "GPS", 4096, NULL, 2, NULL, 0);
+    if (tugasGps != pdPASS) {
+        Serial.println("[GPS] Gagal membuat task pembaca GPS.");
+    } else {
+        Serial.printf(
+            "[GPS] UART%d aktif %lu baud (RX GPIO%d, TX GPIO%d).\n",
+            1, (unsigned long)GPS_BAUD, GPS_RX_PIN, GPS_TX_PIN
+        );
+    }
+#endif
 
     alertSendMutex = xSemaphoreCreateMutex();
     if (alertSendMutex == NULL) {
@@ -1601,13 +1642,6 @@ void setup() {
             "[SERVER] Endpoint API belum ditemukan; discovery otomatis akan mencoba lagi."
         );
     }
-
-#if ENABLE_GPS
-    gpsMutex = xSemaphoreCreateMutex();
-    GPSSerial.setRxBufferSize(4096);
-    GPSSerial.begin(GPS_BAUD, SERIAL_8N1, GPS_RX_PIN, GPS_TX_PIN);
-    xTaskCreatePinnedToCore(gpsTask, "GPS", 4096, NULL, 1, NULL, 0);
-#endif
 
     camera_config_t config = {};
 

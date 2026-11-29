@@ -35,6 +35,16 @@ ECHO GPIO47; pastikan kedua pin tersedia pada varian board yang digunakan.
 Gunakan pembagi tegangan pada pin ECHO HC-SR04 agar sinyal 5 V turun ke 3,3 V
 sebelum masuk ke ESP32.
 
+GPS UART1 memakai 9600 baud: hubungkan TX modul GPS ke RX ESP32-S3 GPIO41,
+RX modul GPS ke TX ESP32-S3 GPIO42, dan satukan GND. Pastikan tegangan catu
+sesuai modul GPS dan sinyal TX GPS tidak melebihi 3,3 V pada pin ESP32.
+Penerima mulai membaca GPS sejak boot, sebelum koneksi Wi-Fi. Serial Monitor
+115200 baud menampilkan jumlah data UART, NMEA/checksum valid, dan satelit:
+`RX=0` berarti tidak ada data serial (periksa kabel/power/pin/baud), data
+masuk dengan `NMEA_OK=0` menunjukkan baud atau sinyal tidak sesuai, sedangkan
+NMEA valid tanpa satelit/fix biasanya perlu antena di area terbuka. Mendapatkan
+fix pertama dapat memerlukan waktu beberapa menit.
+
 Pembacaan ultrasonik berjalan pada task terpisah dari inferensi kamera dan
 koneksi jaringan. Jarak terbaru yang masih valid ikut dikirim bersama frame
 deteksi agar server dapat menggabungkan estimasi kamera dan sensor. Peringatan
