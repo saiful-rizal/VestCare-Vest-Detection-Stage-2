@@ -452,6 +452,13 @@ export default function GpsMap({
   const distance = telemetry?.jarak;
   const distanceTone = distance == null ? undefined : distance < 1 ? "danger" : distance < 2 ? "warn" : "safe";
   const hasApproxDetection = detections.some((item) => item.lat == null || item.lng == null);
+  const phoneFallback = position?.source === "phone";
+  const gpsSpeed = phoneFallback ? position.speed : telemetry?.spd;
+  const gpsAltitude = phoneFallback ? position.altitude : telemetry?.alt;
+  const gpsTime = phoneFallback ? position.updated : telemetry?.waktu;
+  const gpsQuality = phoneFallback
+    ? (position.accuracy == null ? "-" : `Akurasi ${formatNumber(position.accuracy, 0)} m`)
+    : `HDOP ${telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)}`;
   const mapsUrl = position
     ? `https://www.google.com/maps/search/?api=1&query=${position.lat},${position.lng}`
     : null;
@@ -545,20 +552,20 @@ export default function GpsMap({
         <Metric
           label="Kecepatan"
           icon="speed"
-          value={telemetry?.spd == null ? "-" : `${formatNumber(telemetry.spd)} km/jam`}
+          value={gpsSpeed == null ? "-" : `${formatNumber(gpsSpeed)} km/jam`}
           sub="Dari GPS"
         />
         <Metric
           label="Satelit"
           icon="satellite"
-          value={telemetry?.sat == null ? "-" : telemetry.sat}
-          sub={`HDOP ${telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)}`}
+          value={phoneFallback ? "-" : (telemetry?.sat == null ? "-" : telemetry.sat)}
+          sub={gpsQuality}
         />
         <Metric
           label="Ketinggian"
           icon="mountain"
-          value={telemetry?.alt == null ? "-" : `${formatNumber(telemetry.alt)} m`}
-          sub={`Waktu GPS ${telemetry?.waktu || "--:--:--"} WIB`}
+          value={gpsAltitude == null ? "-" : `${formatNumber(gpsAltitude)} m`}
+          sub={`Waktu GPS ${gpsTime || "--:--:--"}`}
         />
       </div>
 

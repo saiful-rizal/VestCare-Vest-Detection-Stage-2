@@ -1303,13 +1303,38 @@ void telemetriTask(void *pvParameters) {
                 ? (int)gps.satellites.value()
                 : (gpsGgaSatellites >= 0 ? gpsGgaSatellites : 0)
         );
+        const bool altitudeValid =
+            gps.altitude.isValid() && gps.altitude.age() <= GPS_FIX_MAX_AGE_MS;
+        const bool speedValid =
+            gps.speed.isValid() && gps.speed.age() <= GPS_FIX_MAX_AGE_MS;
+        const bool courseValid =
+            gps.course.isValid() && gps.course.age() <= GPS_FIX_MAX_AGE_MS;
+        const bool hdopValid =
+            gps.hdop.isValid() && gps.hdop.age() <= GPS_FIX_MAX_AGE_MS;
+        p += ",\"alt\":";
+        p += altitudeValid ? String(gps.altitude.meters(), 1) : String("null");
+        p += ",\"spd\":";
+        p += speedValid ? String(gps.speed.kmph(), 1) : String("null");
+        p += ",\"course\":";
+        p += courseValid ? String(gps.course.deg(), 1) : String("null");
+        p += ",\"hdop\":";
+        p += hdopValid ? String(gps.hdop.hdop(), 1) : String("null");
+        if (gps.time.isValid() && gps.time.age() <= GPS_FIX_MAX_AGE_MS) {
+            char waktuGps[9];
+            const uint8_t jamWib = (gps.time.hour() + 7) % 24;
+            snprintf(
+                waktuGps, sizeof(waktuGps), "%02u:%02u:%02u",
+                (unsigned int)jamWib,
+                (unsigned int)gps.time.minute(),
+                (unsigned int)gps.time.second()
+            );
+            p += ",\"waktu\":\"";
+            p += waktuGps;
+            p += "\"";
+        }
         if (fix) {
             p += ",\"lat\":" + String(gps.location.lat(), 6);
             p += ",\"lng\":" + String(gps.location.lng(), 6);
-            p += ",\"alt\":" + String(gps.altitude.isValid() ? gps.altitude.meters() : 0.0, 1);
-            p += ",\"spd\":" + String(gps.speed.isValid() ? gps.speed.kmph() : 0.0, 1);
-            p += ",\"course\":" + String(gps.course.isValid() ? gps.course.deg() : 0.0, 1);
-            p += ",\"hdop\":" + String(gps.hdop.isValid() ? gps.hdop.hdop() : 0.0, 1);
         }
 
         xSemaphoreGive(gpsMutex);

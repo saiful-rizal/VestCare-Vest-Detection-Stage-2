@@ -176,14 +176,22 @@ export default function useVestData() {
             lat,
             lng,
             accuracy: numberOrNull(result.coords.accuracy),
+            altitude: numberOrNull(result.coords.altitude),
+            speed: numberOrNull(result.coords.speed) == null
+              ? null
+              : numberOrNull(result.coords.speed) * 3.6,
             updatedAt: result.timestamp || Date.now(),
           },
-          position: current.telemetry?.fix
+          position: current.telemetry?.online && current.telemetry?.fix
             ? current.position
             : {
               lat,
               lng,
               accuracy: numberOrNull(result.coords.accuracy),
+              altitude: numberOrNull(result.coords.altitude),
+              speed: numberOrNull(result.coords.speed) == null
+                ? null
+                : numberOrNull(result.coords.speed) * 3.6,
               updated: formatTime(result.timestamp || Date.now()),
               source: "phone",
             },
