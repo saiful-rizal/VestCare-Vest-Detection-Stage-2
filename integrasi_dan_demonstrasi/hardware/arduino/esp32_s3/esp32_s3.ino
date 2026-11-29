@@ -226,6 +226,19 @@ h2 { color: #222; }
     margin: 20px auto;
     width: 320px;
 }
+.gps-box {
+    margin: 16px auto;
+    width: 320px;
+    max-width: 90%;
+    padding: 12px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    text-align: left;
+    font-size: 13px;
+}
+.gps-box a { color: #8f1006; font-weight: bold; }
 .result-box {
     margin: 20px auto;
     width: 80%;
@@ -251,6 +264,13 @@ button {
     <canvas id="overlay" width="640" height="480"></canvas>
 </div>
 <div id="info" style="font-size:13px;color:#555;margin-top:8px"></div>
+<div class="gps-box">
+    <strong>Status GPS:</strong> <span id="gpsStatus">Memuat...</span><br>
+    <strong>Satelit:</strong> <span id="gpsSat">-</span>
+    &nbsp; <strong>HDOP:</strong> <span id="gpsHdop">-</span><br>
+    <strong>Koordinat:</strong> <span id="gpsCoord">Belum tersedia</span><br>
+    <a id="gpsMap" href="#" target="_blank" rel="noopener" style="display:none">Buka lokasi di Google Maps</a>
+</div>
 <div class="control">
     <label><input type="checkbox" onchange="toggleSuara(this)"> Suara browser lokal</label>
     <div style="font-size:12px;color:#666;margin-top:6px">
@@ -293,6 +313,31 @@ async function pollResult() {
     setTimeout(pollResult, 500);
 }
 pollResult();
+
+async function pollGps() {
+    try {
+        const r = await fetch("/gps", { cache: "no-store" });
+        const g = await r.json();
+        document.getElementById("gpsStatus").textContent =
+            g.fix ? "GPS FIX" : (g.terbaca ? "Mencari satelit/fix" : "Tidak ada data GPS");
+        document.getElementById("gpsSat").textContent =
+            g.sat == null ? "-" : g.sat;
+        document.getElementById("gpsHdop").textContent =
+            g.hdop == null ? "-" : Number(g.hdop).toFixed(1);
+        if (g.fix && g.lat != null && g.lng != null) {
+            document.getElementById("gpsCoord").textContent =
+                Number(g.lat).toFixed(6) + ", " + Number(g.lng).toFixed(6);
+            const link = document.getElementById("gpsMap");
+            link.href = "https://www.google.com/maps?q=" + g.lat + "," + g.lng;
+            link.style.display = "inline";
+        } else {
+            document.getElementById("gpsCoord").textContent = "Belum tersedia";
+            document.getElementById("gpsMap").style.display = "none";
+        }
+    } catch (e) {}
+    setTimeout(pollGps, 500);
+}
+pollGps();
 
 const BOX_FORMAT = "xyxy";
 const SRC_W = 320;
@@ -907,6 +952,49 @@ static esp_err_t boxes_handler(httpd_req_t *req) {
     return httpd_resp_send(req, out.c_str(), out.length());
 }
 
+#if ENABLE_GPS
+static esp_err_t gps_handler(httpd_req_t *req) {
+    xSemaphoreTake(gpsMutex, portMAX_DELAY);
+
+    const bool fix = gpsFixValid();
+    const bool terbaca = gps.passedChecksum() > 0;
+    const int sat = gps.satellites.isValid()
+        ? (int)gps.satellites.value()
+        : (gpsGgaSatellites >= 0 ? gpsGgaSatellites : 0);
+    const float hdop = gps.hdop.isValid() ? gps.hdop.hdop() : 0.0f;
+    const float lat = fix ? gps.location.lat() : 0.0f;
+    const float lng = fix ? gps.location.lng() : 0.0f;
+    const int ggaFix = gpsGgaFixQuality;
+
+    xSemaphoreGive(gpsMutex);
+
+    String out = "{\"terbaca\":";
+    out += terbaca ? "true" : "false";
+    out += ",\"fix\":";
+    out += fix ? "true" : "false";
+    out += ",\"sat\":";
+    out += sat;
+    out += ",\"hdop\":";
+    out += String(hdop, 1);
+    out += ",\"gga_fix\":";
+    out += ggaFix;
+    if (fix) {
+        out += ",\"lat\":";
+        out += String(lat, 6);
+        out += ",\"lng\":";
+        out += String(lng, 6);
+    } else {
+        out += ",\"lat\":null,\"lng\":null";
+    }
+    out += "}";
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, out.c_str(), out.length());
+}
+#endif
+
 static esp_err_t stream_handler(httpd_req_t *req) {
     esp_err_t res = ESP_OK;
     const size_t HEADROOM = 100;
@@ -968,12 +1056,18 @@ void startCameraServer() {
     httpd_uri_t led_uri = { .uri = "/led", .method = HTTP_GET, .handler = led_handler, .user_ctx = NULL };
     httpd_uri_t result_uri = { .uri = "/result", .method = HTTP_GET, .handler = result_handler, .user_ctx = NULL };
     httpd_uri_t boxes_uri = { .uri = "/boxes", .method = HTTP_GET, .handler = boxes_handler, .user_ctx = NULL };
+#if ENABLE_GPS
+    httpd_uri_t gps_uri = { .uri = "/gps", .method = HTTP_GET, .handler = gps_handler, .user_ctx = NULL };
+#endif
 
     if (httpd_start(&webServer, &config) == ESP_OK) {
         httpd_register_uri_handler(webServer, &index_uri);
         httpd_register_uri_handler(webServer, &led_uri);
         httpd_register_uri_handler(webServer, &result_uri);
         httpd_register_uri_handler(webServer, &boxes_uri);
+#if ENABLE_GPS
+        httpd_register_uri_handler(webServer, &gps_uri);
+#endif
     }
 
     httpd_config_t stream_config = HTTPD_DEFAULT_CONFIG();
