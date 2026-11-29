@@ -85,6 +85,7 @@ const float TOLERANSI_SEBARAN_M = 0.03f;
 TinyGPSPlus gps;
 HardwareSerial GPSSerial(1);
 SemaphoreHandle_t gpsMutex = NULL;
+bool gpsFixValid();
 static char gpsNmeaLine[128];
 static size_t gpsNmeaLineLength = 0;
 static int gpsGgaFixQuality = 0;
