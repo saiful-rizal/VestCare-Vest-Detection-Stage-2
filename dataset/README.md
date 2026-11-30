@@ -10,6 +10,9 @@
 | 6 | Tabel pembagian train, validation, dan test | Ada | `dataset/dataset/proses_yolo26/hasil/06_dataset_yolo26_70_15_15/laporan_split.csv`. |
 | 7 | Alasan pembagian dataset | Ada | Penjelasan split per foto sumber di `README.md` proyek; proporsi dan seed aktual dicatat di `audit_split.txt`. |
 | 8 | Bukti pemeriksaan kualitas dan kebocoran data | Ada | `dataset/dataset/proses_yolo26/hasil/01_cleaning/laporan_cleaning.csv` dan `dataset/dataset/proses_yolo26/hasil/06_dataset_yolo26_70_15_15/audit_split.txt`. Audit menyatakan kelompok bocor `0` dan val/test tidak berisi varian augmentasi. |
+| 9 | Notebook audit kualitas dataset | Ada | [Notebook](notebooks/08_audit_kualitas_dataset_terpisah.ipynb); laporan agregat ada di [hasil audit kualitas](audit/08_audit_kualitas/70_15_15/). |
+| 10 | Notebook validasi anotasi | Ada | [Notebook](notebooks/08b_validasi_anotasi_FINAL.ipynb); laporan agregat ada di [hasil validasi anotasi](audit/08b_validasi_anotasi_otomatis/70_15_15/). |
 
 Untuk split aktif, gunakan `audit_split.txt` sebagai catatan faktual 70:15:15.
 Contoh split lama di dokumentasi pipeline tidak menggantikan audit tersebut.
+Notebook mencari root repo melalui `project_paths.py` dan membaca data dari submodule `dataset/dataset/proses_yolo26/`. Pastikan submodule sudah diinisialisasi sebelum menjalankan notebook.

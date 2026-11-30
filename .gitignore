@@ -14,6 +14,8 @@ venv.bak/
 # Jupyter Notebook
 .ipynb_checkpoints
 *.ipynb
+!dataset/notebooks/08_audit_kualitas_dataset_terpisah.ipynb
+!dataset/notebooks/08b_validasi_anotasi_FINAL.ipynb
 
 # Virtual environment (terlalu besar untuk GitHub)
 .venv/

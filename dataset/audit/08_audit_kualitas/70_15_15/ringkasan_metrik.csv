@@ -1,0 +1,49 @@
+mode,subset,indikator,jumlah,denominator,persen
+det,train,citra terbaca,2062,2062,100.0
+det,train,pasangan label tersedia,2062,2062,100.0
+det,train,citra dan anotasi lolos pemeriksaan struktural,2062,2062,100.0
+det,train,cakupan manifest,2062,2062,100.0
+det,train,duplikat piksel tambahan,0,2062,0.0
+det,val,citra terbaca,157,157,100.0
+det,val,pasangan label tersedia,157,157,100.0
+det,val,citra dan anotasi lolos pemeriksaan struktural,157,157,100.0
+det,val,cakupan manifest,157,157,100.0
+det,val,duplikat piksel tambahan,0,157,0.0
+det,val,augmentasi pada evaluasi,0,157,0.0
+det,test,citra terbaca,157,157,100.0
+det,test,pasangan label tersedia,157,157,100.0
+det,test,citra dan anotasi lolos pemeriksaan struktural,157,157,100.0
+det,test,cakupan manifest,157,157,100.0
+det,test,duplikat piksel tambahan,0,157,0.0
+det,test,augmentasi pada evaluasi,0,157,0.0
+det,all,citra terbaca,2376,2376,100.0
+det,all,pasangan label tersedia,2376,2376,100.0
+det,all,citra dan anotasi lolos pemeriksaan struktural,2376,2376,100.0
+det,all,cakupan manifest,2376,2376,100.0
+det,all,duplikat piksel tambahan,0,2376,0.0
+det,all,kelompok lintas subset: sumber,0,1046,0.0
+det,all,kelompok lintas subset: piksel_identik,0,2376,0.0
+seg,train,citra terbaca,2062,2062,100.0
+seg,train,pasangan label tersedia,2062,2062,100.0
+seg,train,citra dan anotasi lolos pemeriksaan struktural,2062,2062,100.0
+seg,train,cakupan manifest,2062,2062,100.0
+seg,train,duplikat piksel tambahan,0,2062,0.0
+seg,val,citra terbaca,157,157,100.0
+seg,val,pasangan label tersedia,157,157,100.0
+seg,val,citra dan anotasi lolos pemeriksaan struktural,157,157,100.0
+seg,val,cakupan manifest,157,157,100.0
+seg,val,duplikat piksel tambahan,0,157,0.0
+seg,val,augmentasi pada evaluasi,0,157,0.0
+seg,test,citra terbaca,157,157,100.0
+seg,test,pasangan label tersedia,157,157,100.0
+seg,test,citra dan anotasi lolos pemeriksaan struktural,157,157,100.0
+seg,test,cakupan manifest,157,157,100.0
+seg,test,duplikat piksel tambahan,0,157,0.0
+seg,test,augmentasi pada evaluasi,0,157,0.0
+seg,all,citra terbaca,2376,2376,100.0
+seg,all,pasangan label tersedia,2376,2376,100.0
+seg,all,citra dan anotasi lolos pemeriksaan struktural,2376,2376,100.0
+seg,all,cakupan manifest,2376,2376,100.0
+seg,all,duplikat piksel tambahan,0,2376,0.0
+seg,all,kelompok lintas subset: sumber,0,1046,0.0
+seg,all,kelompok lintas subset: piksel_identik,0,2376,0.0

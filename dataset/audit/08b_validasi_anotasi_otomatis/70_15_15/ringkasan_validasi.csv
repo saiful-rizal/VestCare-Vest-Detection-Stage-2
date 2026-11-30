@@ -1,0 +1,9 @@
+mode,indikator,jumlah,denominator,persen
+det,baris valid,3081,3081,100.0
+det,duplikat tambahan (baris identik),0,3081,0.0
+det,file lolos pemeriksaan,2376,2376,100.0
+seg,baris valid,2999,3081,97.33852645245051
+seg,duplikat tambahan (baris identik),0,2999,0.0
+seg,file lolos pemeriksaan,2297,2376,96.67508417508418
+internal,cakupan gambar dibandingkan,2297,2376,96.67508417508418
+internal,konsistensi IoU >= 0.95,2898,2898,100.0
