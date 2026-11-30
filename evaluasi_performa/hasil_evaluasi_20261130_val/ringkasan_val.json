@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-30",
+  "model": "YOLO26n-seg, checkpoint best.pt dari run yolo26n_seed0",
+  "dataset": "VestCare, konfigurasi dataset_gabungan.yaml",
+  "split": "val",
+  "images": 157,
+  "classes": ["pohon", "lubang", "orang", "motor", "mobil"],
+  "imgsz": 512,
+  "batch": 1,
+  "image_level_confidence": 0.25,
+  "object_metrics": {
+    "box": {
+      "precision": 0.6145190718938441,
+      "recall": 0.6153560103508983,
+      "f1": 0.6149372563511815,
+      "map50": 0.5780519725850317,
+      "map50_95": 0.3218273634822826
+    },
+    "mask": {
+      "precision": 0.49802319787648947,
+      "recall": 0.5826075577601256,
+      "f1": 0.5370050361962473,
+      "map50": 0.4842467317981886,
+      "map50_95": 0.2557716433889397
+    }
+  },
+  "image_level": {
+    "exact_match_correct": 140,
+    "exact_match_total": 157,
+    "exact_match_accuracy": 0.8917,
+    "tp": 144,
+    "fp": 11,
+    "fn": 13,
+    "precision_micro": 0.929,
+    "recall_micro": 0.9172,
+    "f1_micro": 0.9231,
+    "f1_macro": 0.9242
+  },
+  "speed": {
+    "images_measured": 100,
+    "batch": 1,
+    "mean_ms_per_image": 87.47,
+    "median_ms_per_image": 76.01,
+    "max_ms_per_image": 267.6,
+    "mean_fps": 11.4,
+    "device": "not recorded"
+  },
+  "references": [
+    "Sapkota et al., arXiv:2509.25164v5",
+    "Chakrabarty, arXiv:2601.12882v2 (secondary review)"
+  ],
+  "caveats": [
+    "Validation split only; not an independent test result.",
+    "Image-level metrics are custom class-presence metrics, not object-level mAP.",
+    "Speed is specific to the machine used; hardware details were not recorded.",
+    "Public-paper benchmarks are not VestCare results."
+  ]
+}
