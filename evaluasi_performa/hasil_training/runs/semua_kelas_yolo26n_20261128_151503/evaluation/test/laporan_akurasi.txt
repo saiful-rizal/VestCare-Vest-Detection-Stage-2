@@ -1,0 +1,26 @@
+RINGKASAN AKURASI
+Model: data\results\runs\semua_kelas_yolo26n_20261128_151503\weights\best.pt | Split: test | gambar: 157
+
+             P       R      F1   mAP50  mAP50-95
+MASK    0.6650  0.6058  0.6340  0.5981    0.3243
+KOTAK   0.7226  0.6584  0.6890  0.6668    0.3797
+
+METRIK DETEKSI PER KELAS (P | R | F1 | mAP50 | mAP50-95)
+pohon        mask: 0.8748 | 0.9286 | 0.9009 | 0.9483 | 0.6289 | box: 0.8753 | 0.9286 | 0.9012 | 0.9415 | 0.6264
+mobil        mask: 0.6073 | 0.7251 | 0.6610 | 0.6632 | 0.3454 | box: 0.6845 | 0.8125 | 0.7430 | 0.7476 | 0.4355
+motor        mask: 0.6739 | 0.5842 | 0.6259 | 0.5601 | 0.2930 | box: 0.8494 | 0.7359 | 0.7886 | 0.7423 | 0.4473
+orang        mask: 0.6516 | 0.4615 | 0.5404 | 0.4886 | 0.2270 | box: 0.7080 | 0.5000 | 0.5861 | 0.5628 | 0.2506
+lubang       mask: 0.5172 | 0.3296 | 0.4027 | 0.3301 | 0.1270 | box: 0.4955 | 0.3149 | 0.3851 | 0.3399 | 0.1388
+
+Akurasi tingkat-gambar (conf>=0.25): 0.0701 (11/157 benar)
+P 0.0000 R 0.0000 F1-mikro 0.0000 F1-makro 0.0000
+
+AKURASI TINGKAT-GAMBAR PER KELAS (TP | FP | FN | TN | akurasi | F1)
+pohon            0 |    27 |     0 |   130 | 0.8280 | 0.0000
+mobil            0 |    30 |     0 |   127 | 0.8089 | 0.0000
+motor            0 |    34 |     0 |   123 | 0.7834 | 0.0000
+orang            0 |    13 |     0 |   144 | 0.9172 | 0.0000
+lubang           0 |    42 |     0 |   115 | 0.7325 | 0.0000
+
+Kecepatan: 20.23 ms/gambar (~49.4 FPS)
+Log lengkap: data\results\runs\semua_kelas_yolo26n_20261128_151503\evaluation\test\evaluation_20261128_185635.log

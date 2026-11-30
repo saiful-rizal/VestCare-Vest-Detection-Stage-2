@@ -1,0 +1,218 @@
+{
+  "model": "C:\\Users\\DELL\\Downloads\\VestCare-Vest-Detection-Stage-2 (1)\\VestCare-Vest-Detection-Stage-2\\evaluasi_performa\\perbandingan_yolo11n-yolo26n\\hasil\\07_perbandingan_model\\70_15_15\\seg\\yolo26n_seed0\\weights\\best.pt",
+  "dataset": "C:\\Users\\DELL\\Downloads\\VestCare-Vest-Detection-Stage-2 (1)\\VestCare-Vest-Detection-Stage-2\\dataset\\dataset_gabungan.yaml",
+  "split": "val",
+  "kelas": {
+    "0": "pohon",
+    "1": "lubang",
+    "2": "orang",
+    "3": "motor",
+    "4": "mobil"
+  },
+  "referensi_literatur": [
+    {
+      "citation": "Sapkota R, Cheppally RH, Sharda A, Karkee M. YOLO26: Key Architectural Enhancements and Performance Benchmarking for Real-Time Object Detection.",
+      "source": "arXiv:2509.25164v5",
+      "doi": "10.48550/arXiv.2509.25164",
+      "use": "Konteks arsitektur dan benchmark publik; bukan hasil VestCare."
+    },
+    {
+      "citation": "Chakrabarty S. YOLO26: An Analysis of NMS-Free End to End Framework for Real-Time Object Detection.",
+      "source": "arXiv:2601.12882v2",
+      "doi": "10.48550/arXiv.2601.12882",
+      "use": "Tinjauan sekunder atas dokumentasi/benchmark publik; bukan evaluasi independen VestCare."
+    }
+  ],
+  "total": {
+    "mask_p": 0.49802319787648947,
+    "mask_r": 0.5826075577601256,
+    "mask_f1": 0.5370050361962473,
+    "mask_map50": 0.4842467317981886,
+    "mask_map5095": 0.2557716433889397,
+    "box_p": 0.6145190718938441,
+    "box_r": 0.6153560103508983,
+    "box_f1": 0.6149372563511815,
+    "box_map50": 0.5780519725850317,
+    "box_map5095": 0.3218273634822826,
+    "speed_ms_ultralytics": {
+      "preprocess": 0.7850076433456638,
+      "inference": 83.55280318471397,
+      "loss": 0.002175796154892416,
+      "postprocess": 4.79872866243145
+    }
+  },
+  "per_kelas": [
+    {
+      "kelas": "pohon",
+      "mask_p": 0.8863461457789459,
+      "mask_r": 0.8571428571428571,
+      "mask_f1": 0.8714999251929314,
+      "mask_map50": 0.8900537957067808,
+      "mask_map5095": 0.5445815507599405,
+      "box_p": 0.9228904067609607,
+      "box_r": 0.8549779356182926,
+      "box_f1": 0.8876370830907038,
+      "box_map50": 0.9074596237096237,
+      "box_map5095": 0.5659564036971146,
+      "n_gambar": 28,
+      "n_instance": 28
+    },
+    {
+      "kelas": "lubang",
+      "mask_p": 0.38849768447024274,
+      "mask_r": 0.3459104297884745,
+      "mask_f1": 0.36596927075777796,
+      "mask_map50": 0.25631507633590317,
+      "mask_map5095": 0.0922410902610193,
+      "box_p": 0.5481688732779223,
+      "box_r": 0.29661272219680473,
+      "box_f1": 0.38493703602799206,
+      "box_map50": 0.29814612881398417,
+      "box_map5095": 0.11442793983613331,
+      "n_gambar": 48,
+      "n_instance": 90
+    },
+    {
+      "kelas": "orang",
+      "mask_p": 0.2272216372648783,
+      "mask_r": 0.3333333333333333,
+      "mask_f1": 0.27023414197587375,
+      "mask_map50": 0.17743392885823717,
+      "mask_map5095": 0.059647274732286794,
+      "box_p": 0.3355949093697824,
+      "box_r": 0.3939393939393939,
+      "box_f1": 0.3624341024310954,
+      "box_map50": 0.293581969004699,
+      "box_map5095": 0.10793670140386742,
+      "n_gambar": 18,
+      "n_instance": 33
+    },
+    {
+      "kelas": "motor",
+      "mask_p": 0.5461591490308956,
+      "mask_r": 0.6590909090909091,
+      "mask_f1": 0.5973341840846628,
+      "mask_map50": 0.5617400177141019,
+      "mask_map5095": 0.35444960338478876,
+      "box_p": 0.7077145074502189,
+      "box_r": 0.75,
+      "box_f1": 0.7282439433440167,
+      "box_map50": 0.7392330567084474,
+      "box_map5095": 0.45312320226701563,
+      "n_gambar": 33,
+      "n_instance": 44
+    },
+    {
+      "kelas": "mobil",
+      "mask_p": 0.441891372837485,
+      "mask_r": 0.7175602594450541,
+      "mask_f1": 0.5469545763035828,
+      "mask_map50": 0.5356908403759203,
+      "mask_map5095": 0.22793869780666326,
+      "box_p": 0.5582266626103363,
+      "box_r": 0.78125,
+      "box_f1": 0.6511715990847302,
+      "box_map50": 0.6518390846884046,
+      "box_map5095": 0.3676925702072819,
+      "n_gambar": 30,
+      "n_instance": 32
+    }
+  ],
+  "per_varian": [
+    {
+      "varian": "asli",
+      "n_gambar": 157,
+      "mask_p": 0.49802319787648947,
+      "mask_r": 0.5826075577601256,
+      "mask_f1": 0.5370050361962473,
+      "mask_map50": 0.4842467317981886,
+      "mask_map5095": 0.2557716433889397,
+      "box_p": 0.6145190718938441,
+      "box_r": 0.6153560103508983,
+      "box_f1": 0.6149372563511815,
+      "box_map50": 0.5780519725850317,
+      "box_map5095": 0.3218273634822826,
+      "catatan": ""
+    }
+  ],
+  "kesalahan": {
+    "gambar_test": 157,
+    "salah_tingkat_gambar": 17,
+    "tp_tingkat_gambar": 144,
+    "fp_tingkat_gambar": 11,
+    "fn_tingkat_gambar": 13,
+    "akurasi_tingkat_gambar": 0.8917,
+    "presisi_mikro_gambar": 0.929,
+    "recall_mikro_gambar": 0.9172,
+    "f1_mikro_gambar": 0.9231,
+    "f1_makro_gambar": 0.9242,
+    "salah_per_varian": {
+      "asli": 17
+    },
+    "per_kelas": [
+      {
+        "kelas": "pohon",
+        "TP": 26,
+        "FP": 0,
+        "FN": 2,
+        "TN": 129,
+        "akurasi_gambar": 0.9872611464968153,
+        "presisi_gambar": 1.0,
+        "recall_gambar": 0.9285714285714286,
+        "f1_gambar": 0.962962962962963
+      },
+      {
+        "kelas": "lubang",
+        "TP": 38,
+        "FP": 0,
+        "FN": 10,
+        "TN": 109,
+        "akurasi_gambar": 0.9363057324840764,
+        "presisi_gambar": 1.0,
+        "recall_gambar": 0.7916666666666666,
+        "f1_gambar": 0.8837209302325582
+      },
+      {
+        "kelas": "orang",
+        "TP": 17,
+        "FP": 3,
+        "FN": 1,
+        "TN": 136,
+        "akurasi_gambar": 0.9745222929936306,
+        "presisi_gambar": 0.85,
+        "recall_gambar": 0.9444444444444444,
+        "f1_gambar": 0.8947368421052632
+      },
+      {
+        "kelas": "motor",
+        "TP": 33,
+        "FP": 3,
+        "FN": 0,
+        "TN": 121,
+        "akurasi_gambar": 0.9808917197452229,
+        "presisi_gambar": 0.9166666666666666,
+        "recall_gambar": 1.0,
+        "f1_gambar": 0.9565217391304348
+      },
+      {
+        "kelas": "mobil",
+        "TP": 30,
+        "FP": 5,
+        "FN": 0,
+        "TN": 122,
+        "akurasi_gambar": 0.9681528662420382,
+        "presisi_gambar": 0.8571428571428571,
+        "recall_gambar": 1.0,
+        "f1_gambar": 0.923076923076923
+      }
+    ]
+  },
+  "kecepatan": {
+    "n_gambar": 100,
+    "ms_rata2": 87.47,
+    "ms_median": 76.01,
+    "ms_maks": 267.6,
+    "fps_rata2": 11.4,
+    "catatan": "diukur pada perangkat ini (batch 1, termasuk pra/pasca-proses)"
+  }
+}

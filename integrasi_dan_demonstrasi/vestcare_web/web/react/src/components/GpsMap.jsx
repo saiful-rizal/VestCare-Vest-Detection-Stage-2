@@ -104,21 +104,35 @@ function vestMarkerIcon(maps) {
 function buildVestInfo(position, telemetry) {
   if (!position) {
     return `<div style="font-family:system-ui,sans-serif;font-size:13px;color:#4a201b;min-width:190px">
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
       <strong>Menunggu lokasi</strong><br/>Koordinat belum tersedia.
+========
+      <strong>Menunggu GPS alat</strong><br/>Alat belum mengirim koordinat valid.
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
     </div>`;
   }
 
+  const isDeviceLocation = position.source === "device";
   const rows = [
     ["Koordinat", `${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}`],
-    ["Jarak sensor", telemetry?.jarak == null ? "-" : `${formatNumber(telemetry.jarak, 2)} m`],
-    ["Kecepatan", telemetry?.spd == null ? "-" : `${formatNumber(telemetry.spd)} km/jam`],
-    ["Satelit", telemetry?.sat == null ? "-" : telemetry.sat],
-    ["HDOP", telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)],
-    ["Waktu GPS", `${telemetry?.waktu || "-"} WIB`],
+    ...(isDeviceLocation
+      ? [
+        ["Akurasi", position.accuracy == null ? "-" : `±${formatNumber(position.accuracy, 0)} m`],
+        ["Kecepatan", position.speed == null ? "-" : `${formatNumber(position.speed)} km/jam`],
+        ["Ketinggian", position.altitude == null ? "-" : `${formatNumber(position.altitude)} m`],
+        ["Waktu", position.updated || "-"],
+      ]
+      : [
+        ["Jarak sensor", telemetry?.jarak == null ? "-" : `${formatNumber(telemetry.jarak, 2)} m`],
+        ["Kecepatan", telemetry?.spd == null ? "-" : `${formatNumber(telemetry.spd)} km/jam`],
+        ["Satelit", telemetry?.sat == null ? "-" : telemetry.sat],
+        ["HDOP", telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)],
+        ["Waktu GPS", `${telemetry?.waktu || "-"} WIB`],
+      ]),
   ];
 
   return `<div style="font-family:system-ui,sans-serif;font-size:13px;color:#4a201b;min-width:210px">
-    <div style="font-weight:700;margin-bottom:6px;color:#8f1006">Posisi rompi (Wemos)</div>
+    <div style="font-weight:700;margin-bottom:6px;color:#8f1006">${isDeviceLocation ? "Lokasi perangkat (fallback)" : "Lokasi alat VestCare"}</div>
     ${rows.map(([label, value]) => `<div style="display:flex;justify-content:space-between;gap:14px;padding:2px 0">
       <span style="color:#7a6460">${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>
     </div>`).join("")}
@@ -231,7 +245,11 @@ function GoogleMapCanvas({
         markerRef.current = new maps.Marker({
           map,
           position: { lat: center.lat, lng: center.lng },
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
           title: "Lokasi",
+========
+          title: center.source === "device" ? "Lokasi perangkat (fallback)" : "Lokasi alat VestCare",
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
           icon: vestMarkerIcon(maps),
           visible: false,
           zIndex: 500,
@@ -304,11 +322,17 @@ function GoogleMapCanvas({
     );
     markerRef.current?.setVisible(true);
     circleRef.current?.setCenter(point);
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
     circleRef.current?.setRadius(
       position.source === "phone"
         ? Math.max(5, Number(position.accuracy) || 20)
         : accuracyRadius(telemetry?.hdop)
     );
+========
+    circleRef.current?.setRadius(position.accuracy == null
+      ? accuracyRadius(telemetry?.hdop)
+      : Math.max(6, Math.min(1000, position.accuracy)));
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
     circleRef.current?.setVisible(true);
 
     if (follow) {
@@ -425,6 +449,9 @@ export default function GpsMap({
   const [tilt3d, setTilt3d] = useState(true);
   const [mapError, setMapError] = useState("");
   const [now, setNow] = useState(Date.now());
+  const [deviceLocation, setDeviceLocation] = useState(null);
+  const [deviceLocationError, setDeviceLocationError] = useState("");
+  const [locationRequest, setLocationRequest] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -433,14 +460,110 @@ export default function GpsMap({
 
   useEffect(() => { setMapError(""); }, [config.apiKey]);
 
+  const sensorGpsFix = Boolean(telemetry?.online && telemetry?.fix && position);
+  useEffect(() => {
+    if (sensorGpsFix) {
+      setDeviceLocation(null);
+      setDeviceLocationError("");
+      return undefined;
+    }
+
+    if (!window.isSecureContext) {
+      setDeviceLocationError("Lokasi perangkat memerlukan koneksi HTTPS.");
+      return undefined;
+    }
+    if (!navigator.geolocation) {
+      setDeviceLocationError("Perangkat ini tidak mendukung akses lokasi.");
+      return undefined;
+    }
+
+    let watchId;
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        ({ coords, timestamp }) => {
+          if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)
+            || Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180) {
+            setDeviceLocationError("Perangkat mengembalikan koordinat yang tidak valid.");
+            return;
+          }
+          const updated = new Date(timestamp).toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            timeZone: "Asia/Jakarta",
+          });
+          setDeviceLocation({
+            lat: coords.latitude,
+            lng: coords.longitude,
+            source: "device",
+            accuracy: Number.isFinite(coords.accuracy) ? coords.accuracy : null,
+            speed: Number.isFinite(coords.speed) && coords.speed >= 0 ? coords.speed * 3.6 : null,
+            altitude: Number.isFinite(coords.altitude) ? coords.altitude : null,
+            updated,
+            timestamp,
+          });
+          setDeviceLocationError("");
+        },
+        (error) => {
+          const message = error.code === error.PERMISSION_DENIED
+            ? "Izin lokasi perangkat ditolak. Izinkan akses lokasi di pengaturan."
+            : error.code === error.POSITION_UNAVAILABLE
+              ? "Lokasi perangkat belum tersedia. Pastikan layanan lokasi aktif."
+              : "Waktu tunggu lokasi habis. Coba lagi di area dengan sinyal GPS lebih baik.";
+          setDeviceLocationError(message);
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+      );
+    } catch (error) {
+      setDeviceLocationError(error instanceof Error ? error.message : "Gagal mengaktifkan lokasi perangkat.");
+    }
+
+    return () => {
+      if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    };
+  }, [sensorGpsFix, locationRequest]);
+
   const handleMapError = useCallback((message) => {
     setMapError(message);
     setFollow(true);
   }, []);
 
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
   const hasTelemetry = Boolean(telemetry?.updatedAt || telemetry?.fix || telemetry?.terbaca);
+========
+  const usingDeviceLocation = !sensorGpsFix && Boolean(deviceLocation);
+  const displayedPosition = sensorGpsFix ? position : deviceLocation;
+  const gpsFix = Boolean(displayedPosition);
+  const gpsTone = gpsFix ? "safe" : telemetry?.online ? "warn" : telemetry?.updatedAt ? "danger" : "idle";
+  const gpsLabel = usingDeviceLocation
+    ? "GPS perangkat"
+    : gpsFix
+      ? "GPS alat fix"
+    : telemetry?.online
+      ? "GPS alat belum fix"
+      : telemetry?.updatedAt
+        ? "GPS alat terputus"
+        : "Menunggu GPS alat";
+  const hasTelemetry = Boolean(telemetry?.updatedAt || telemetry?.fix || telemetry?.terbaca);
+  const gpsHeaderMessage = usingDeviceLocation
+    ? "Lokasi perangkat aktif; bukan posisi GPS alat"
+    : telemetry?.online
+    ? "GPS alat belum fix · bawa alat ke area terbuka"
+    : hasTelemetry
+      ? "GPS alat terputus. Periksa koneksi perangkat."
+      : "Menunggu data dari sensor GPS alat.";
+  const gpsWaitMessage = deviceLocationError || (telemetry?.online
+    ? "GPS alat belum mendapat koordinat. Sinyal GPS sulit diterima di dalam ruangan; bawa alat ke area terbuka dan pastikan modul GPS terhubung."
+    : hasTelemetry
+      ? "Data GPS alat terputus. Periksa koneksi perangkat."
+      : "Menunggu data dari sensor GPS alat.");
+  const deviceTone = telemetry?.online ? "safe" : hasTelemetry ? "danger" : "idle";
+  const deviceLabel = telemetry?.online ? "Rompi online" : hasTelemetry ? "Rompi offline" : "Rompi belum kirim data";
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
 
-  const ageSeconds = telemetry?.updatedAt
+  const ageSeconds = usingDeviceLocation
+    ? Math.max(0, Math.round((now - deviceLocation.timestamp) / 1000))
+    : telemetry?.updatedAt
     ? Math.max(0, Math.round((now - telemetry.updatedAt) / 1000))
     : null;
   const ageLabel = ageSeconds == null
@@ -452,6 +575,7 @@ export default function GpsMap({
   const distance = telemetry?.jarak;
   const distanceTone = distance == null ? undefined : distance < 1 ? "danger" : distance < 2 ? "warn" : "safe";
   const hasApproxDetection = detections.some((item) => item.lat == null || item.lng == null);
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
   const phoneFallback = position?.source === "phone";
   const gpsSpeed = phoneFallback ? position.speed : telemetry?.spd;
   const gpsAltitude = phoneFallback ? position.altitude : telemetry?.alt;
@@ -461,9 +585,13 @@ export default function GpsMap({
     : `HDOP ${telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)}`;
   const mapsUrl = position
     ? `https://www.google.com/maps/search/?api=1&query=${position.lat},${position.lng}`
+========
+  const mapsUrl = displayedPosition
+    ? `https://www.google.com/maps/search/?api=1&query=${displayedPosition.lat},${displayedPosition.lng}`
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
     : null;
-  const directionsUrl = position
-    ? `https://www.google.com/maps/dir/?api=1&destination=${position.lat},${position.lng}&travelmode=walking`
+  const directionsUrl = displayedPosition
+    ? `https://www.google.com/maps/dir/?api=1&destination=${displayedPosition.lat},${displayedPosition.lng}&travelmode=walking`
     : null;
   const useEmbed = !config.apiKey || Boolean(mapError);
 
@@ -471,13 +599,17 @@ export default function GpsMap({
     <section className="vc-panel" id="peta" aria-labelledby="peta-title">
       <div className="vc-panel-head">
         <div>
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
           <h2 className="vc-panel-title" id="peta-title">Lokasi</h2>
+========
+          <h2 className="vc-panel-title" id="peta-title">{usingDeviceLocation ? "Lokasi perangkat (fallback)" : "Lokasi alat"}</h2>
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
           <p className="vc-coords">
             <Icon name="pin" size={15} />
-            {position ? (
+            {displayedPosition ? (
               <>
-                <strong>{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</strong>
-                {position.updated ? <span>· {position.updated}</span> : null}
+                <strong>{displayedPosition.lat.toFixed(6)}, {displayedPosition.lng.toFixed(6)}</strong>
+                {displayedPosition.updated ? <span>· {displayedPosition.updated}</span> : null}
               </>
             ) : (
               <span>Mencari lokasi</span>
@@ -487,24 +619,34 @@ export default function GpsMap({
       </div>
 
       <div className="vc-map-wrap">
-        {!position ? (
+        {!displayedPosition ? (
           <div className="vc-map-empty" role="status">
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
             <strong>Mencari lokasi</strong>
             <span>Izinkan akses lokasi pada browser.</span>
+========
+            <strong>{telemetry?.online ? "Koordinat GPS alat belum terdeteksi" : "Menunggu GPS alat"}</strong>
+            <span>{gpsWaitMessage}</span>
+            {deviceLocationError && (
+              <button type="button" className="vc-map-follow" onClick={() => setLocationRequest((value) => value + 1)}>
+                Coba lagi
+              </button>
+            )}
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
           </div>
         ) : useEmbed ? (
           <GoogleMapEmbed
-            position={position}
+            position={displayedPosition}
             defaultCenter={config.center}
             zoom={config.zoom}
           />
         ) : (
           <GoogleMapCanvas
             apiKey={config.apiKey}
-            position={position}
+            position={displayedPosition}
             telemetry={telemetry}
-            detections={detections}
-            trail={trail}
+            detections={sensorGpsFix ? detections : []}
+            trail={sensorGpsFix ? trail : []}
             defaultCenter={config.center}
             defaultZoom={config.zoom}
             follow={follow}
@@ -514,7 +656,7 @@ export default function GpsMap({
           />
         )}
 
-        {position && !useEmbed && (
+        {displayedPosition && !useEmbed && (
           <div className="vc-map-tools">
             <button type="button" onClick={() => setTilt3d((value) => !value)} className="vc-map-follow" aria-pressed={tilt3d}>
               <Icon name="mountain" size={14} />
@@ -552,20 +694,43 @@ export default function GpsMap({
         <Metric
           label="Kecepatan"
           icon="speed"
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
           value={gpsSpeed == null ? "-" : `${formatNumber(gpsSpeed)} km/jam`}
           sub="Dari GPS"
+========
+          value={(usingDeviceLocation ? deviceLocation.speed : telemetry?.spd) == null
+            ? "-"
+            : `${formatNumber(usingDeviceLocation ? deviceLocation.speed : telemetry.spd)} km/jam`}
+          sub={usingDeviceLocation ? "Lokasi perangkat" : "Dari GPS alat"}
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
         />
         <Metric
-          label="Satelit"
+          label={usingDeviceLocation ? "Akurasi lokasi" : "Satelit"}
           icon="satellite"
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
           value={phoneFallback ? "-" : (telemetry?.sat == null ? "-" : telemetry.sat)}
           sub={gpsQuality}
+========
+          value={usingDeviceLocation
+            ? deviceLocation.accuracy == null ? "-" : `±${formatNumber(deviceLocation.accuracy, 0)} m`
+            : telemetry?.sat == null ? "-" : telemetry.sat}
+          sub={usingDeviceLocation
+            ? "Sumber: perangkat"
+            : `HDOP ${telemetry?.hdop == null ? "-" : formatNumber(telemetry.hdop)}`}
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
         />
         <Metric
           label="Ketinggian"
           icon="mountain"
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/web/react/src/components/GpsMap.jsx
           value={gpsAltitude == null ? "-" : `${formatNumber(gpsAltitude)} m`}
           sub={`Waktu GPS ${gpsTime || "--:--:--"}`}
+========
+          value={(usingDeviceLocation ? deviceLocation.altitude : telemetry?.alt) == null
+            ? "-"
+            : `${formatNumber(usingDeviceLocation ? deviceLocation.altitude : telemetry.alt)} m`}
+          sub={usingDeviceLocation ? `Waktu lokasi ${deviceLocation.updated} WIB` : `Waktu GPS ${telemetry?.waktu || "--:--:--"} WIB`}
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):web/react/src/components/GpsMap.jsx
         />
       </div>
 
@@ -593,7 +758,9 @@ export default function GpsMap({
         <span className="vc-map-age">
           <Icon name="clock" size={14} />
           Data terakhir <b>{ageLabel}</b>
-          {telemetry?.age != null && telemetry.online === false ? " · data lama" : ""}
+          {usingDeviceLocation
+            ? " · lokasi perangkat"
+            : telemetry?.age != null && telemetry.online === false ? " · data lama" : ""}
         </span>
         <div className="vc-actions">
           {directionsUrl && (

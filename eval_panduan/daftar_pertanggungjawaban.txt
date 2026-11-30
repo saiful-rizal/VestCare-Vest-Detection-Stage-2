@@ -1,0 +1,18 @@
+DAFTAR PERTANGGUNGJAWABAN EKSPERIMEN VESTCARE
+1. Tujuan, skenario penggunaan, kelas target, tugas model, dan kriteria keberhasilan.
+2. Sumber dataset, izin/lisensi, privasi, kriteria seleksi, jumlah gambar dan instance per kelas.
+3. Definisi kelas, panduan anotasi box/mask, audit mutu label, dan penanganan objek ambigu/terpotong.
+4. Proporsi train/val/test, unit pembagian, seed, duplikasi, dan pencegahan kebocoran antar-split.
+5. Preprocessing, ukuran/resolusi, normalisasi, augmentasi, dan bukti augmentasi hanya pada train.
+6. Arsitektur/tugas, checkpoint awal/terpilih, optimizer, learning rate, epoch, batch, seed, device, versi library, dan loss.
+7. Split evaluasi, confidence, IoU, jumlah sampel, rumus, serta apakah hasil dari satu run atau beberapa seed.
+8. P/R/F1, mAP50 dan mAP50-95 per kelas untuk box/mask, confusion matrix, serta contoh false positive/negative.
+9. Pembedaan metrik objek berbasis IoU dari metrik kehadiran kelas tingkat-gambar.
+10. Perintah, versi kode/dependensi, konfigurasi, checkpoint, log, CSV/JSON, grafik, dan lokasi artefak.
+11. Latensi, FPS, ukuran/format model, perangkat target, batas confidence, kelas lemah, dan kondisi gagal.
+12. Pemisahan jelas antara konteks benchmark literatur dan hasil eksperimen lokal VestCare.
+
+Referensi:
+1. Sapkota et al., YOLO26: Key Architectural Enhancements and Performance Benchmarking for Real-Time Object Detection, arXiv:2509.25164v5.
+2. Chakrabarty, YOLO26: An Analysis of NMS-Free End to End Framework for Real-Time Object Detection, arXiv:2601.12882v2 (tinjauan sekunder).
+Benchmark publik pada artikel bukan hasil evaluasi dataset VestCare.

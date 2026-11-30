@@ -1,0 +1,1117 @@
+{
+  "model": "data\\results\\runs\\semua_kelas_yolo26n_20261128_151503\\weights\\best.pt",
+  "dataset": "dataset_gabungan.yaml",
+  "split": "test",
+  "kelas": {
+    "0": "pohon",
+    "1": "mobil",
+    "2": "motor",
+    "3": "orang",
+    "4": "lubang",
+    "5": "__non_target_internal__"
+  },
+  "total": {
+    "mask_p": 0.6649750723085098,
+    "mask_r": 0.6058177880937455,
+    "mask_f1": 0.6340195007326387,
+    "mask_map50": 0.5980535970115988,
+    "mask_map5095": 0.3242639963130305,
+    "box_p": 0.7225584172099412,
+    "box_r": 0.6583778514400532,
+    "box_f1": 0.6889767023465433,
+    "box_map50": 0.6668188890009217,
+    "box_map5095": 0.37969973311325506,
+    "speed_ms_ultralytics": {
+      "preprocess": 0.5190636939294992,
+      "inference": 22.61233566848674,
+      "loss": 0.005538215909663374,
+      "postprocess": 2.0874528658122515
+    }
+  },
+  "per_kelas": [
+    {
+      "kelas": "pohon",
+      "mask_p": 0.8747748069943937,
+      "mask_r": 0.9285714285714286,
+      "mask_f1": 0.9008706993576456,
+      "mask_map50": 0.9482738095238096,
+      "mask_map5095": 0.6289407692307692,
+      "box_p": 0.875308449098619,
+      "box_r": 0.9285714285714286,
+      "box_f1": 0.9011535935197291,
+      "box_map50": 0.9415238095238095,
+      "box_map5095": 0.6264005012531328,
+      "n_gambar": 28,
+      "n_instance": 28
+    },
+    {
+      "kelas": "mobil",
+      "mask_p": 0.6073272151022531,
+      "mask_r": 0.7251227766282065,
+      "mask_f1": 0.6610181234117299,
+      "mask_map50": 0.6632443959823096,
+      "mask_map5095": 0.3453909535761924,
+      "box_p": 0.6845239962001674,
+      "box_r": 0.8125,
+      "box_f1": 0.7430418594816828,
+      "box_map50": 0.7475548690519532,
+      "box_map5095": 0.4354590721697493,
+      "n_gambar": 30,
+      "n_instance": 32
+    },
+    {
+      "kelas": "motor",
+      "mask_p": 0.6739466373357953,
+      "mask_r": 0.5842086191368572,
+      "mask_f1": 0.6258773427910904,
+      "mask_map50": 0.5600952821049562,
+      "mask_map5095": 0.2930158926884186,
+      "box_p": 0.849435055186052,
+      "box_r": 0.7359372684429026,
+      "box_f1": 0.7886234733836276,
+      "box_map50": 0.7423083039007228,
+      "box_map5095": 0.4473086575430759,
+      "n_gambar": 33,
+      "n_instance": 46
+    },
+    {
+      "kelas": "orang",
+      "mask_p": 0.6516428615388652,
+      "mask_r": 0.46153846153846156,
+      "mask_f1": 0.5403580486883116,
+      "mask_map50": 0.48856564733215047,
+      "mask_map5095": 0.22698146699980173,
+      "box_p": 0.7080074050087152,
+      "box_r": 0.5,
+      "box_f1": 0.5860952524571711,
+      "box_map50": 0.5627718208691893,
+      "box_map5095": 0.25057134248831947,
+      "n_gambar": 18,
+      "n_instance": 26
+    },
+    {
+      "kelas": "lubang",
+      "mask_p": 0.5171838405712422,
+      "mask_r": 0.3296476545937732,
+      "mask_f1": 0.40265021084244906,
+      "mask_map50": 0.33008885011476774,
+      "mask_map5095": 0.12699089906997066,
+      "box_p": 0.4955171805561523,
+      "box_r": 0.31488056018593497,
+      "box_f1": 0.3850670344969117,
+      "box_map50": 0.3399356416589338,
+      "box_map5095": 0.13875909211199738,
+      "n_gambar": 48,
+      "n_instance": 78
+    }
+  ],
+  "per_varian": [
+    {
+      "varian": "lubang_115",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_12",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_123",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_128",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_132",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_14",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_152",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_154",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_155",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_16",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_163",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_168",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_183",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_184",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_19",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_191",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_20",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_204",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_209",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_217",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_22",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_221",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_226",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_228",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_230",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_235",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_238",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_242",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_257",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_267",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_273",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_276",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_281",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_282",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_283",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_284",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_289",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_290",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_301",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_308",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_328",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_329",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_46",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_52",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_59",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_74",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_84",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "lubang_95",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4197_0150",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p1_0567",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p1_0636",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_0267",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_0608",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_0716",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_1026",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_1071",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_IMG_4199p2_1267",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19187",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19664",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19669",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19675",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19677",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19689",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19690",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19693",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19698",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19699",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19708",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19745",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19757",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19761",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_19764",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20193",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20392",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20394",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20396",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20397",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "mobil_test_IMG_20586",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_00873",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_00920",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_01042",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_01117",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_19225",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_19229",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_motor_IMG_4199p1_0232",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00554",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00560",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00568",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00593",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00604",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00672",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00685",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00732",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00749",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00781",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00795",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00811",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00857",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00863",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00893",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00940",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_00967",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01038",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01071",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01077",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01099",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01168",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01180",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01181",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01254",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "motor_train_IMG_01317",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_WhatsApp-Image-2026-10-26-at-22-16-41",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_WhatsApp-Image-2026-10-26-at-22-19-32",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_WhatsApp-Image-2026-10-26-at-22-19-32-2",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_WhatsApp-Image-2026-10-26-at-22-20-12-1",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_12",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_27",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_28",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_56",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_64",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_70",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_8",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_9",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video1_f000007",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video1_f000014",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video6_f0000005",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video7_f0000012",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video7_f0000021",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "orang_orang_video7_f0000031",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_primer-pohon-35",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-101",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-112",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-116",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-123",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-130",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-136",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-142",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-143",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-152",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-167",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-177",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-178",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-18",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-180",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-195",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-25",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-32",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-40",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-64",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-66",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-67",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-7",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-72",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-74",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-83",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-88",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    },
+    {
+      "varian": "pohon_sekunder-pohon-94",
+      "n_gambar": 1,
+      "catatan": "terlalu sedikit (<3), dilewati"
+    }
+  ],
+  "kesalahan": {
+    "gambar_test": 157,
+    "salah_tingkat_gambar": 146,
+    "akurasi_tingkat_gambar": 0.0701,
+    "presisi_mikro_gambar": 0.0,
+    "recall_mikro_gambar": 0.0,
+    "f1_mikro_gambar": 0.0,
+    "f1_makro_gambar": 0.0,
+    "salah_per_varian": {
+      "lubang_12": 1,
+      "lubang_123": 1,
+      "lubang_128": 1,
+      "lubang_132": 1,
+      "lubang_14": 1,
+      "lubang_152": 1,
+      "lubang_154": 1,
+      "lubang_155": 1,
+      "lubang_16": 1,
+      "lubang_163": 1,
+      "lubang_168": 1,
+      "lubang_183": 1,
+      "lubang_184": 1,
+      "lubang_19": 1,
+      "lubang_191": 1,
+      "lubang_204": 1,
+      "lubang_209": 1,
+      "lubang_217": 1,
+      "lubang_22": 1,
+      "lubang_221": 1,
+      "lubang_228": 1,
+      "lubang_230": 1,
+      "lubang_235": 1,
+      "lubang_238": 1,
+      "lubang_242": 1,
+      "lubang_267": 1,
+      "lubang_273": 1,
+      "lubang_281": 1,
+      "lubang_282": 1,
+      "lubang_284": 1,
+      "lubang_289": 1,
+      "lubang_290": 1,
+      "lubang_301": 1,
+      "lubang_308": 1,
+      "lubang_328": 1,
+      "lubang_329": 1,
+      "lubang_46": 1,
+      "lubang_52": 1,
+      "lubang_59": 1,
+      "lubang_74": 1,
+      "lubang_84": 1,
+      "lubang_95": 1,
+      "mobil_IMG_4197_0150": 1,
+      "mobil_IMG_4199p1_0567": 1,
+      "mobil_IMG_4199p1_0636": 1,
+      "mobil_IMG_4199p2_0267": 1,
+      "mobil_IMG_4199p2_0608": 1,
+      "mobil_IMG_4199p2_0716": 1,
+      "mobil_IMG_4199p2_1026": 1,
+      "mobil_IMG_4199p2_1071": 1,
+      "mobil_IMG_4199p2_1267": 1,
+      "mobil_test_IMG_19187": 1,
+      "mobil_test_IMG_19664": 1,
+      "mobil_test_IMG_19669": 1,
+      "mobil_test_IMG_19675": 1,
+      "mobil_test_IMG_19677": 1,
+      "mobil_test_IMG_19689": 1,
+      "mobil_test_IMG_19690": 1,
+      "mobil_test_IMG_19693": 1,
+      "mobil_test_IMG_19698": 1,
+      "mobil_test_IMG_19699": 1,
+      "mobil_test_IMG_19708": 1,
+      "mobil_test_IMG_19745": 1,
+      "mobil_test_IMG_19757": 1,
+      "mobil_test_IMG_19761": 1,
+      "mobil_test_IMG_19764": 1,
+      "mobil_test_IMG_20193": 1,
+      "mobil_test_IMG_20392": 1,
+      "mobil_test_IMG_20394": 1,
+      "mobil_test_IMG_20396": 1,
+      "mobil_test_IMG_20397": 1,
+      "mobil_test_IMG_20586": 1,
+      "motor_motor_IMG_00873": 1,
+      "motor_motor_IMG_00920": 1,
+      "motor_motor_IMG_01042": 1,
+      "motor_motor_IMG_01117": 1,
+      "motor_motor_IMG_19225": 1,
+      "motor_motor_IMG_19229": 1,
+      "motor_motor_IMG_4199p1_0232": 1,
+      "motor_train_IMG_00554": 1,
+      "motor_train_IMG_00560": 1,
+      "motor_train_IMG_00568": 1,
+      "motor_train_IMG_00593": 1,
+      "motor_train_IMG_00604": 1,
+      "motor_train_IMG_00672": 1,
+      "motor_train_IMG_00685": 1,
+      "motor_train_IMG_00732": 1,
+      "motor_train_IMG_00749": 1,
+      "motor_train_IMG_00781": 1,
+      "motor_train_IMG_00795": 1,
+      "motor_train_IMG_00811": 1,
+      "motor_train_IMG_00857": 1,
+      "motor_train_IMG_00863": 1,
+      "motor_train_IMG_00893": 1,
+      "motor_train_IMG_00940": 1,
+      "motor_train_IMG_00967": 1,
+      "motor_train_IMG_01038": 1,
+      "motor_train_IMG_01071": 1,
+      "motor_train_IMG_01077": 1,
+      "motor_train_IMG_01099": 1,
+      "motor_train_IMG_01168": 1,
+      "motor_train_IMG_01180": 1,
+      "motor_train_IMG_01181": 1,
+      "motor_train_IMG_01254": 1,
+      "motor_train_IMG_01317": 1,
+      "orang_orang_12": 1,
+      "orang_orang_27": 1,
+      "orang_orang_28": 1,
+      "orang_orang_56": 1,
+      "orang_orang_64": 1,
+      "orang_orang_70": 1,
+      "orang_orang_9": 1,
+      "orang_orang_video1_f000007": 1,
+      "orang_orang_video1_f000014": 1,
+      "orang_orang_video6_f0000005": 1,
+      "orang_orang_video7_f0000031": 1,
+      "orang_WhatsApp-Image-2026-10-26-at-22-16-41": 1,
+      "orang_WhatsApp-Image-2026-10-26-at-22-19-32-2": 1,
+      "pohon_primer-pohon-35": 1,
+      "pohon_sekunder-pohon-101": 1,
+      "pohon_sekunder-pohon-112": 1,
+      "pohon_sekunder-pohon-116": 1,
+      "pohon_sekunder-pohon-123": 1,
+      "pohon_sekunder-pohon-130": 1,
+      "pohon_sekunder-pohon-136": 1,
+      "pohon_sekunder-pohon-142": 1,
+      "pohon_sekunder-pohon-143": 1,
+      "pohon_sekunder-pohon-152": 1,
+      "pohon_sekunder-pohon-167": 1,
+      "pohon_sekunder-pohon-177": 1,
+      "pohon_sekunder-pohon-178": 1,
+      "pohon_sekunder-pohon-18": 1,
+      "pohon_sekunder-pohon-180": 1,
+      "pohon_sekunder-pohon-195": 1,
+      "pohon_sekunder-pohon-25": 1,
+      "pohon_sekunder-pohon-32": 1,
+      "pohon_sekunder-pohon-40": 1,
+      "pohon_sekunder-pohon-64": 1,
+      "pohon_sekunder-pohon-66": 1,
+      "pohon_sekunder-pohon-67": 1,
+      "pohon_sekunder-pohon-7": 1,
+      "pohon_sekunder-pohon-72": 1,
+      "pohon_sekunder-pohon-74": 1,
+      "pohon_sekunder-pohon-83": 1,
+      "pohon_sekunder-pohon-88": 1,
+      "pohon_sekunder-pohon-94": 1
+    },
+    "per_kelas": [
+      {
+        "kelas": "pohon",
+        "TP": 0,
+        "FP": 27,
+        "FN": 0,
+        "TN": 130,
+        "akurasi_gambar": 0.8280254777070064,
+        "presisi_gambar": 0.0,
+        "recall_gambar": 0.0,
+        "f1_gambar": 0.0
+      },
+      {
+        "kelas": "mobil",
+        "TP": 0,
+        "FP": 30,
+        "FN": 0,
+        "TN": 127,
+        "akurasi_gambar": 0.8089171974522293,
+        "presisi_gambar": 0.0,
+        "recall_gambar": 0.0,
+        "f1_gambar": 0.0
+      },
+      {
+        "kelas": "motor",
+        "TP": 0,
+        "FP": 34,
+        "FN": 0,
+        "TN": 123,
+        "akurasi_gambar": 0.7834394904458599,
+        "presisi_gambar": 0.0,
+        "recall_gambar": 0.0,
+        "f1_gambar": 0.0
+      },
+      {
+        "kelas": "orang",
+        "TP": 0,
+        "FP": 13,
+        "FN": 0,
+        "TN": 144,
+        "akurasi_gambar": 0.9171974522292994,
+        "presisi_gambar": 0.0,
+        "recall_gambar": 0.0,
+        "f1_gambar": 0.0
+      },
+      {
+        "kelas": "lubang",
+        "TP": 0,
+        "FP": 42,
+        "FN": 0,
+        "TN": 115,
+        "akurasi_gambar": 0.732484076433121,
+        "presisi_gambar": 0.0,
+        "recall_gambar": 0.0,
+        "f1_gambar": 0.0
+      }
+    ]
+  },
+  "kecepatan": {
+    "n_gambar": 100,
+    "ms_rata2": 20.23,
+    "ms_median": 19.28,
+    "ms_maks": 38.49,
+    "fps_rata2": 49.4,
+    "catatan": "diukur pada perangkat ini (batch 1, termasuk pra/pasca-proses)"
+  }
+}

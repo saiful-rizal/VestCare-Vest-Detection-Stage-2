@@ -60,12 +60,25 @@ from ultralytics.engine.results import Results
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("vestcare")
 
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from project_paths import COMPLETE_TRAINING_SEGMENT_MODEL, WEB_DIR
 
 DASHBOARD_DIR = WEB_DIR / "web" / "react" / "dist"
+========
+_SERVER_PATH = Path(__file__).resolve()
+ROOT = next(
+    (parent for parent in _SERVER_PATH.parents if (parent / "project_paths.py").is_file()),
+    _SERVER_PATH.parent,
+)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from project_paths import COMPLETE_TRAINING_SEGMENT_MODEL
+
+DASHBOARD_DIR = ROOT / "web" / "react" / "dist"
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):server_rest_api.py
 DASHBOARD_INDEX = DASHBOARD_DIR / "index.html"
 
 JsonRecord = dict[str, Any]
@@ -127,6 +140,13 @@ LATEST_TELEMETRI: dict[str, Any] = {
     "updated_at": 0.0,
     "last_seen_at": 0.0,
 }
+PHONE_POSITION_LOCK = threading.Lock()
+LATEST_PHONE_POSITION: dict[str, Any] = {
+    "lat": None,
+    "lng": None,
+    "updated_at": 0.0,
+}
+PHONE_POSITION_MAX_AGE_SECONDS = 15.0
 latest_gps_log_at = 0.0
 last_device_update_at = 0.0
 
@@ -152,13 +172,22 @@ def api_key_is_configured(value: Optional[str]) -> bool:
     return not any(marker in normalized for marker in ("contoh", "ganti", "rahasia-anda"))
 
 
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py
 DEFAULT_MODEL = COMPLETE_TRAINING_SEGMENT_MODEL
+========
+DEFAULT_MODEL = (
+    COMPLETE_TRAINING_SEGMENT_MODEL
+    if COMPLETE_TRAINING_SEGMENT_MODEL.is_file()
+    else ROOT / "models" / "best.pt"
+)
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):server_rest_api.py
 DEFAULT_SUARA_FOLDER = ROOT / "data" / "runtime" / "audio" / "cache_ardi"
 DEFAULT_CONF = 0.35
 DEFAULT_CONF_RAGU = 0.50
 DEFAULT_IMGSZ = 512
 ALERT_FRONT_DISTANCE_M = 0.5
 
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py
 from .fuzzy_bridge import (
     KELAS_ID_KE_NAMA,
     KELAS_INTERNAL_MODEL,
@@ -166,6 +195,26 @@ from .fuzzy_bridge import (
     analisis_hasil,
     validasi_nama_kelas,
 )
+========
+if __package__:
+    from .fuzzy_bridge import (
+        KELAS_ID_KE_NAMA,
+        KELAS_INTERNAL_MODEL,
+        PelacakGerak,
+        analisis_hasil,
+        hitung_peringatan,
+        validasi_nama_kelas,
+    )
+else:
+    from fuzzy_bridge import (
+        KELAS_ID_KE_NAMA,
+        KELAS_INTERNAL_MODEL,
+        PelacakGerak,
+        analisis_hasil,
+        hitung_peringatan,
+        validasi_nama_kelas,
+    )
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):server_rest_api.py
 from ultralytics import YOLO
 
 
@@ -1427,6 +1476,37 @@ def _ringkasan_telemetri(data: JsonRecord) -> JsonRecord:
     }
 
 
+def _lokasi_aktif() -> Optional[JsonRecord]:
+    now = time.time()
+    with LATEST_TELEMETRI_LOCK:
+        telemetry = dict(LATEST_TELEMETRI)
+    telemetry_age = now - float(telemetry.get("updated_at") or 0.0)
+    if (
+        telemetry.get("fix")
+        and telemetry_age <= PHONE_POSITION_MAX_AGE_SECONDS
+        and telemetry.get("lat") is not None
+        and telemetry.get("lng") is not None
+    ):
+        return {
+            "lat": float(telemetry["lat"]),
+            "lng": float(telemetry["lng"]),
+        }
+
+    with PHONE_POSITION_LOCK:
+        phone_position = dict(LATEST_PHONE_POSITION)
+    phone_age = now - float(phone_position.get("updated_at") or 0.0)
+    if (
+        phone_age <= PHONE_POSITION_MAX_AGE_SECONDS
+        and phone_position.get("lat") is not None
+        and phone_position.get("lng") is not None
+    ):
+        return {
+            "lat": float(phone_position["lat"]),
+            "lng": float(phone_position["lng"]),
+        }
+    return None
+
+
 def _jalankan_deteksi(gambar_pil: Image.Image, jarak_m: Optional[float]) -> HasilInferensi:
     engine = _pastikan_engine_siap()
     with INFERENSI_LOCK:
@@ -1685,13 +1765,43 @@ class MasukanTelemetri(BaseModel):
     battery: Optional[float] = Field(None, allow_inf_nan=False, description="persentase baterai")
 
 
+class MasukanLokasiPonsel(BaseModel):
+    lat: float = Field(..., ge=-90, le=90, allow_inf_nan=False)
+    lng: float = Field(..., ge=-180, le=180, allow_inf_nan=False)
+
+
+@app.post("/api/lokasi/ponsel")
+def lokasi_ponsel_masuk(
+    m: MasukanLokasiPonsel,
+    request: Request,
+    x_api_key: Optional[str] = Header(None),
+) -> Response:
+    _cek_api_key(request, x_api_key)
+    with PHONE_POSITION_LOCK:
+        LATEST_PHONE_POSITION.update({
+            "lat": float(m.lat),
+            "lng": float(m.lng),
+            "updated_at": time.time(),
+        })
+    return JSONResponse(
+        {"status": "ok"},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.post("/telemetri")
 @app.post("/api/telemetri")
 async def telemetri_masuk(
     m: MasukanTelemetri,
+    request: Request,
     background_tasks: BackgroundTasks,
+    x_api_key: Optional[str] = Header(None),
 ) -> JsonRecord:
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py
     pass
+========
+    _cek_api_key(request, x_api_key)
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):server_rest_api.py
     global LATEST_TELEMETRI
     now = time.time()
     gps_fix = bool(m.fix and m.lat is not None and m.lng is not None)
@@ -1727,6 +1837,7 @@ async def telemetri_masuk(
         "waktu_server": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "gps_fix": gps_fix,
         "jarak_sensor": m.jarak if m.valid_jarak else None,
+        "lokasi_aktif": _lokasi_aktif(),
     }
 
 
@@ -2237,7 +2348,10 @@ def peringatan(
     x_api_key: Optional[str] = Header(None),
 ) -> JsonRecord:
     _cek_api_key(request, x_api_key)
+<<<<<<<< HEAD:integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py
     from .fuzzy_bridge import hitung_peringatan
+========
+>>>>>>>> f1e9a88a (Sync latest VestCare project changes):server_rest_api.py
     return {"skor_risiko": m.skor_risiko, "jarak_m": m.jarak_m,
             "peringatan": hitung_peringatan(m.skor_risiko, m.jarak_m)}
 

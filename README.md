@@ -4,76 +4,58 @@ VestCare menggunakan model segmentasi YOLO untuk mendeteksi objek di lingkungan 
 
 ## Model yang Digunakan
 
-API memakai checkpoint run lengkap `evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt` secara default. Run ini selesai 100 epoch; `args.yaml` mencatat `device: 0`, dan log training mencatat NVIDIA GeForce RTX 3050 6GB Laptop GPU. `results.csv` serta seluruh grafik dan hasil evaluasi yang tersedia sudah disalin ke folder run tersebut. `algoritma_yolo/models/best.pt` tidak ditimpa. `VEST_MODEL_PATH` dapat digunakan untuk memilih model lain secara eksplisit.
-
-Ringkasan arsitektur checkpoint segmentasi:
+Server memuat `models/best.pt` secara default. Ringkasan checkpoint yang tersedia saat dokumentasi ini diperbarui:
 
 | Atribut | Nilai |
 |---|---|
 | Arsitektur/tugas | YOLO26n-seg, segmentasi instance |
 | Jumlah layer | 310 |
-| Parameter | 3.085.506 |
-| Komputasi | 10,4 GFLOPs pada input 640 |
+| Parameter | 3.084.955 |
+| Komputasi | 10,4 GFLOPs |
 | Resolusi inferensi default | 512 |
-| Kelas dalam checkpoint API | 6 (5 kelas target + kelas internal) |
+| Kelas dalam checkpoint aktif | 5 |
 
-Pemetaan kelas dataset dan training saat ini:
+Pemetaan kelas checkpoint aktif:
 
 | ID | Nama |
 |---:|---|
 | 0 | pohon |
-| 1 | lubang |
-| 2 | orang |
-| 3 | motor |
-| 4 | mobil |
+| 1 | mobil |
+| 2 | motor |
+| 3 | orang |
+| 4 | lubang |
 
 Model menghasilkan prediksi kelas dan bounding box, serta koefisien mask untuk segmentasi objek. Ukuran dan detail layer dapat berbeda menurut checkpoint; gunakan perintah terminal di bagian [Melihat struktur model](#melihat-struktur-model-di-terminal) untuk membaca checkpoint yang tersedia.
 
-Checkpoint default API memakai urutan `0 pohon, 1 mobil, 2 motor, 3 orang, 4 lubang, 5 __non_target_internal__`; aplikasi mendukung pemetaan kelas tersebut. Dataset saat ini memakai urutan lima kelas yang tercantum di atas. Evaluator `start_eval.py` tetap menggunakan checkpoint perbandingan RTX 3050 yang cocok dengan dataset lima kelas; evaluasi penuh terhadap checkpoint enam kelas tidak dijalankan ulang.
+### Konfigurasi Training Saat Ini
 
-### Training
+Konfigurasi di `train_semua.py` menetapkan:
 
-Jalankan `python start_train.py` dari root proyek untuk memulai pelatihan
-deteksi dan segmentasi. Gunakan `--task detect` atau `--task segment` untuk
-memilih satu jenis tugas saja. Opsi `--summary-only` menampilkan arsitektur,
-kelas kumpulan data, jumlah parameter, perkiraan komputasi, bentuk keluaran
-setiap lapisan, dan susunan modul tanpa memulai pelatihan.
-Ringkasan menggunakan arsitektur YOLO26n untuk deteksi atau YOLO26n-seg untuk
-segmentasi, disesuaikan dengan lima kelas kumpulan data aktif. Ringkasan juga
-menampilkan konfigurasi perintah, nilai bawaan pustaka Ultralytics, serta nilai
-pelatihan sistem yang tersimpan sebagai rujukan model aplikasi secara terpisah.
-
-| Nilai | Nilai awal |
+| Parameter | Nilai |
 |---|---|
-| Jenis tugas (`task`) | Deteksi dan segmentasi |
-| Bobot awal | `yolo26n.pt` dan `yolo26n-seg.pt` |
-| Kumpulan data (`dataset`) | `dataset/dataset/proses_yolo26/hasil/06_dataset_yolo26_70_15_15/` |
-| Resolusi gambar (`imgsz`) | 512 |
-| Gambar per kelompok (`batch`) | 4 |
-| Putaran pelatihan maksimum (`epochs`) | 100 |
-| Batas penghentian dini (`patience`) | 50 |
-| Pekerja pemuat data (`workers`) | 0 |
-| Perangkat (`device`) | Otomatis |
-| Benih pengacakan (`seed`) | 0 |
-| Pembagian data (`split`) | 70% latih / 15% validasi / 15% uji |
+| Bobot awal | `yolo26n-seg.pt` |
+| Resolusi | 512 |
+| Batch | 4 |
+| Maksimum epoch | 100 |
+| Optimizer | AdamW |
+| Learning rate awal | 0,001 |
+| Seed | 0 |
+| Device | GPU 0 |
+| Patience | 50 |
+| Split dataset | 70% train / 15% val / 15% test |
 
-Setiap proses memeriksa pembagian data, lalu menyimpan bobot dan hasil evaluasi
-validasi serta uji di `evaluasi_performa/hasil_training/runs/`. Hasil mencakup
-metrik keseluruhan dan per kelas dalam berkas CSV/JSON, grafik, konfigurasi, dan
-`train.log`. Metrik per kelas untuk data validasi dan uji juga dicetak ke
-terminal. Pelatihan tidak mengganti bobot model aplikasi; periksa hasil evaluasi
-dan `model.names` sebelum memasang bobot baru. Opsi `-h` menampilkan semua
-pilihan dan nilai awalnya. Skrip pelatihan lama dan skrip pembanding tidak dapat
-memulai pelatihan secara langsung; gunakan peluncur dari root proyek.
+Training memerlukan CUDA/GPU. Skrip akan berhenti dengan pesan error jika CUDA tidak tersedia.
+
+**Perbedaan checkpoint dan konfigurasi training:** checkpoint `models/best.pt` yang ada saat ini mencatat lima kelas. Sementara itu, `train_semua.py` saat ini menambahkan kelas internal `__non_target_internal__` ke konfigurasi training, sehingga hasil training baru dapat memiliki enam kelas. Jangan menganggap nama kelas checkpoint lama otomatis sama dengan hasil training baru; periksa `model.names` setelah training sebelum mengganti model layanan atau mengekspor ONNX.
 
 ## Dataset dan Pembagian Data
 
 ### Dataset sumber
 
-Preset dataset yang tercatat untuk training berada di:
+Preset segmentasi yang digunakan oleh `train_semua.py` berada di:
 
 ```text
-dataset/dataset/proses_yolo26/hasil/06_dataset_yolo26_70_15_15/{det,seg}/data.yaml
+vestcare-dataset/hasil/06_dataset_yolo26_70_15_15/seg/data.yaml
 ```
 
 Preset tersebut mendeklarasikan pembagian **70:15:15** untuk **train:val:test**. Pada berkas dataset yang ada saat dokumentasi diperbarui, jumlah file gambar di folder split adalah:
@@ -86,30 +68,111 @@ Preset tersebut mendeklarasikan pembagian **70:15:15** untuk **train:val:test**.
 
 Angka file tidak sama dengan rasio foto asli: variasi hasil pengayaan/augmentasi berada di train, sedangkan val dan test berisi foto asli. README pipeline dataset juga menjelaskan bahwa split dilakukan per foto sumber.
 
-Dokumentasi sebelumnya menyebut preset yang sama untuk task deteksi dan
-segmentasi tanpa membagi ulang train menjadi validation. Implementasi `train.py`
-tidak tersedia untuk memverifikasi perilaku tersebut.
+### Pembagian yang dilakukan `train_semua.py`
 
-Pipeline terpisah `train_semua.py` membentuk data training gabungan dengan cara:
+Saat membentuk data training gabungan, skrip:
 
 1. Membaca langsung seluruh bagian **train**, **val**, dan **test** dari preset sumber.
 2. Tidak membagi ulang data train menjadi validation.
 3. Menambahkan gambar penunjang hanya ke data train.
-4. Membuat manifest `train.txt`, `val.txt`, dan `test.txt` di `evaluasi_performa/hasil_training/runs/dataset_splits/<nama-run>/`, lalu menulis konfigurasi `dataset/dataset_gabungan.yaml`.
+4. Membuat manifest `train.txt`, `val.txt`, dan `test.txt` di `data/results/runs/dataset_splits/<nama-run>/`, lalu menulis konfigurasi `dataset_gabungan.yaml`.
 5. Mengevaluasi checkpoint terbaik pada split **val** dan **test** yang independen.
 
-Untuk membuat atau membaca preset dataset 70:15:15, lihat `dataset/dataset/proses_yolo26/scripts/06_dataset_yolo26.py` dan `dataset/dataset/proses_yolo26/README.md`. Skrip preset opsional 70:20:10 adalah `dataset/dataset/proses_yolo26/scripts/06b_dataset_yolo26_70_20_10.py`; preset itu bukan yang dirujuk `train_semua.py` saat ini.
+Untuk membuat atau membaca preset dataset 70:15:15, lihat `vestcare-dataset/scripts/06_dataset_yolo26.py` dan `vestcare-dataset/README.md`. Skrip preset opsional 70:20:10 adalah `vestcare-dataset/scripts/06b_dataset_yolo26_70_20_10.py`; preset itu bukan yang dirujuk `train_semua.py` saat ini.
 
 ## Hasil Training dan Evaluasi
 
-Run lengkap yang dipakai API berada di `evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/`. Folder itu berisi `weights/best.pt`, `weights/last.pt`, `args.yaml`, `results.csv` hingga epoch 100, matriks konfusi, kurva akurasi/PR/F1, gambar batch, serta hasil evaluasi val dan test beserta lognya. Log training yang ditemukan disalin ke `logs/training_semua_20261128_151503_233419.log`; rekaman log itu sendiri hanya sampai epoch 5/100, sedangkan CSV dan evaluasi tersimpan lengkap.
+Berikut hasil tercatat untuk run `semua_kelas_yolo26n_20261107_154452`. Evaluasi memakai checkpoint terbaik pada **312 gambar validation (`val`)**, dengan lima kelas. Tidak ada evaluasi test independen yang tercatat untuk run ini.
 
-`start_eval.py` tetap memakai checkpoint YOLO26n-seg perbandingan GPU RTX 3050 untuk evaluasi dataset lima kelas. Gunakan `--model` untuk memilih checkpoint lain secara eksplisit. Checkpoint run lengkap enam kelas dipakai oleh API; jangan gunakan evaluator lima kelas untuknya tanpa pemetaan dataset yang sesuai.
+### Ringkasan training
+
+| Ukuran | Hasil |
+|---|---:|
+| Gambar train | 2.778 |
+| Gambar validation | 312 |
+| Overlap train-validation | 0 gambar |
+| Epoch selesai | 100 / 100 |
+| Durasi training tercatat | 29.825,4 detik (sekitar 8 jam 17 menit) |
+
+Loss pada epoch terakhir (epoch 100):
+
+| Loss | Train | Validation |
+|---|---:|---:|
+| Box | 0,81905 | 1,08035 |
+| Segmentasi | 1,19443 | 1,63396 |
+| Klasifikasi | 0,48865 | 0,77390 |
+| L1 | 0,00821 | 0,01567 |
+| Semantik | 0,16891 | 0 |
+
+Loss adalah nilai optimisasi per epoch; gunakan metrik precision/recall/mAP pada bagian berikutnya untuk menilai performa deteksi.
+
+### Metrik keseluruhan
+
+| Jenis prediksi | Precision | Recall | F1 | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|
+| Bounding box | 88,51% | 78,06% | 82,95% | 85,41% | 64,77% |
+| Mask segmentasi | 89,08% | 78,22% | 83,30% | 84,76% | 61,18% |
+
+`mAP@0.50:0.95` merata-ratakan AP pada ambang IoU 0,50 sampai 0,95. Nilai ini berbeda dari akurasi klasifikasi biasa.
+
+### Metrik bounding box per kelas
+
+| Kelas | Gambar | Instance | Precision | Recall | F1 | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| pohon | 76 | 76 | 98,46% | 100,00% | 99,23% | 99,50% | 90,44% |
+| mobil | 87 | 269 | 89,77% | 75,05% | 81,75% | 84,56% | 58,57% |
+| motor | 61 | 358 | 91,29% | 79,07% | 84,74% | 88,82% | 63,85% |
+| orang | 93 | 281 | 85,83% | 73,67% | 79,28% | 80,81% | 58,64% |
+| lubang | 60 | 88 | 77,18% | 62,50% | 69,07% | 73,36% | 52,36% |
+
+### Metrik mask segmentasi per kelas
+
+| Kelas | Precision | Recall | F1 | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|
+| pohon | 98,52% | 100,00% | 99,26% | 99,50% | 87,80% |
+| mobil | 91,53% | 76,37% | 83,27% | 84,49% | 54,16% |
+| motor | 94,82% | 81,79% | 87,82% | 91,82% | 58,01% |
+| orang | 82,74% | 70,46% | 76,11% | 76,28% | 53,09% |
+| lubang | 77,77% | 62,50% | 69,30% | 71,69% | 52,83% |
+
+Jumlah gambar per kelas dapat tumpang tindih karena satu gambar dapat mengandung beberapa kelas. Total instance validasi yang tercatat adalah 1.072.
+
+### Metrik tingkat-gambar dan kecepatan
+
+Pada confidence `0.25`, evaluasi tingkat-gambar mencatat **251 dari 312 gambar benar (80,45%)**. Metrik agregat tingkat-gambar: precision mikro **92,20%**, recall mikro **90,98%**, F1 mikro **91,59%**, dan F1 makro **91,43%**. Ini adalah metrik kustom laporan evaluasi; jangan samakan dengan mAP.
+
+| Kelas | Akurasi gambar | F1 gambar |
+|---|---:|---:|
+| pohon | 99,36% | 98,67% |
+| mobil | 96,47% | 93,99% |
+| motor | 98,40% | 96,00% |
+| orang | 92,95% | 86,59% |
+| lubang | 92,63% | 81,89% |
+
+Kecepatan yang dilaporkan adalah **17,21 ms/gambar (sekitar 58,1 FPS)** untuk batch 1, termasuk preprocessing dan postprocessing, pada perangkat yang menjalankan evaluasi. Kecepatan dapat berbeda pada hardware lain.
+
+### Interpretasi dan artefak
+
+- Hasil terbaik tercatat pada kelas **pohon**; nilai terendah ada pada kelas **lubang**, terutama recall dan mAP mask.
+- Laporan quality gate menetapkan target `0.98` untuk precision dan mAP@0.50 setiap kelas. Run ini **tidak lulus** target tersebut, sehingga laporan menyatakan checkpoint tidak dipasang otomatis sebagai model serving.
+- Seluruh angka di atas adalah hasil **validation**, bukan hasil test independen. Nama file `ringkasan_test.json` tidak berarti split yang dievaluasi adalah test; isi laporan menyatakan `split: val`.
+- Ringkasan arsitektur di laporan training lama berbeda sedikit dari ringkasan checkpoint lokal saat ini. Untuk detail arsitektur `models/best.pt` yang benar-benar tersedia, jalankan perintah pada bagian [Melihat Struktur Model di Terminal](#melihat-struktur-model-di-terminal).
+
+Laporan dan grafik yang menjadi sumber angka:
+
+- [Ringkasan run training](data/results/run_final/README.md)
+- [Laporan metrik teks](data/results/run_final/evaluation/final/laporan_akurasi.txt)
+- [Data evaluasi JSON](data/results/run_final/evaluation/final/ringkasan_test.json)
+- [Metrik training dan quality gate](data/results/run_final/reports/training_report.json)
+- [Grafik metrik keseluruhan](data/results/run_final/evaluation/final/grafik/1_ringkasan_total.png)
+- [Grafik metrik per kelas](data/results/run_final/evaluation/final/grafik/2_per_kelas.png)
+- [Grafik hasil tingkat-gambar](data/results/run_final/evaluation/final/grafik/4_tingkat_gambar.png)
+- [Kurva training per epoch](data/results/run_final/results.png)
 
 ## Alur Sistem
 
 1. Model YOLO memprediksi kelas, confidence, bounding box, dan mask.
-2. `fuzzy_sugeno/fuzzysugeno.py` memvalidasi kelas, menganalisis urgensi/jarak, dan melacak pergerakan objek.
+2. `fuzzysugeno.py` memvalidasi kelas, menganalisis urgensi/jarak, dan melacak pergerakan objek.
 3. Backend mengirim hasil deteksi dan peringatan suara ke API/dashboard. Perangkat ESP32 dapat mengirim frame dan telemetri.
 
 Level urgensi yang digunakan sistem: `AMAN`, `INFO`, `WASPADA`, dan `BAHAYA`.
@@ -131,60 +194,37 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\.venv\Scripts\Activate.ps1
 ```
 
-Atur `VEST_API_KEY` di `.env` dengan nilai acak minimal 32 karakter. Jangan commit atau membagikan nilai rahasia. Variabel lain seperti `VEST_MODEL_PATH`, `VEST_IMGSZ`, `VEST_CONF`, dan konfigurasi Supabase bersifat opsional; nilai default ada di `integrasi_dan_demonstrasi/vestcare_web/server_rest_api.py`.
-
-Bangun dashboard React dari root proyek sebelum menjalankan server lokal:
-
-```powershell
-npm --prefix integrasi_dan_demonstrasi/vestcare_web/web/react ci
-npm --prefix integrasi_dan_demonstrasi/vestcare_web/web/react run build
-```
+Atur `VEST_API_KEY` di `.env` dengan nilai acak minimal 32 karakter. Jangan commit atau membagikan nilai rahasia. Variabel lain seperti `VEST_MODEL_PATH`, `VEST_IMGSZ`, `VEST_CONF`, dan konfigurasi Supabase bersifat opsional; nilai default ada di `server_rest_api.py`.
 
 Jalankan server:
 
 ```powershell
-python -m vestcare_web.server
+python server.py
 ```
 
 Dokumentasi API tersedia di `http://127.0.0.1:8080/docs`. Port default adalah `8080`; server juga dapat menggunakan variabel `PORT` atau `VEST_PORT`.
 
 ### Training dan Evaluasi
 
-Jalankan ringkasan konfigurasi tanpa memulai training, atau mulai training penuh:
+Jalankan training:
 
 ```powershell
-python start_train.py -h
 python start_train.py
-python start_train.py -t detect
-python start_train.py -t segment
-python start_train.py -s -t detect
-python start_train.py -s -t segment
-python start_train.py -e 100 -b 8 -w 4
-python start_train.py -d 0
 ```
 
-Gunakan `-d 0` jika CUDA tersedia, atau `-d cpu` untuk menjalankan training di
-CPU. Opsi panjang tetap tersedia, misalnya `--task detect`. Hasil tersimpan di
-`evaluasi_performa/hasil_training/runs`; checkpoint serving tidak ditimpa.
+`start_train.py` akan menggunakan `.venv\Scripts\python.exe` jika tersedia. Setelah training selesai, skrip dapat memasang bobot yang lolos pemeriksaan ke `models/best.pt`.
 
 Evaluasi memakai `start_eval.py`. Opsi dataset dan split dapat dilihat dengan:
 
 ```powershell
 python start_eval.py --help
-python evaluasi_performa/start_eval.py --help
 ```
 
-Untuk menampilkan checklist pertanggungjawaban dan membuat diagram tanpa
-menjalankan evaluasi model:
-
-```powershell
-python start_eval.py --panduan --hasil eval_panduan
-```
-
-Perintah ini mencetak daftar di terminal dan menyimpan `daftar_pertanggungjawaban.txt`
-serta `grafik/5_kerangka_pertanggungjawaban.png` di folder yang ditentukan.
-
-Secara default evaluasi memakai `dataset/dataset_gabungan.yaml`, split `val`, dan checkpoint YOLO26n-seg hasil run GPU RTX 3050. Untuk split test, gunakan `--split test`. Jika perlu memilih checkpoint lain secara eksplisit, gunakan `--model <path-best.pt>`; urutan kelas checkpoint harus sama dengan dataset.
+Secara default evaluasi menggunakan `dataset/dataset_gabungan.yaml` dan split `val`.
+Untuk menampilkan daftar pertanggungjawaban dan membuat diagram tanpa evaluasi model,
+jalankan `python start_eval.py --panduan --hasil eval_panduan`. Untuk menguji split
+test preset sumber, tentukan dataset dan split secara eksplisit; pastikan kelas pada
+dataset cocok dengan kelas model.
 
 ## Melihat Struktur Model di Terminal
 
@@ -193,25 +233,25 @@ Aktifkan virtual environment terlebih dahulu, lalu jalankan dari root proyek.
 Ringkasan parameter dan FLOPs untuk model PyTorch:
 
 ```powershell
-python -c "from ultralytics import YOLO; YOLO(r'evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt').info(detailed=True, verbose=True)"
+python -c "from ultralytics import YOLO; YOLO(r'models/best.pt').info(detailed=True, verbose=True)"
 ```
 
 Struktur modul PyTorch:
 
 ```powershell
-python -c "from ultralytics import YOLO; print(YOLO(r'evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt'))"
+python -c "from ultralytics import YOLO; print(YOLO(r'models/best.pt'))"
 ```
 
 `info()` Ultralytics hanya berlaku untuk model PyTorch `.pt`; metode tersebut tidak mendukung model ONNX. Untuk melihat input/output ONNX, pasang paket tambahan di virtual environment:
 
 ```powershell
 python -m pip install onnx onnxruntime
-python -c "import onnxruntime as ort; s=ort.InferenceSession(r'algoritma_yolo/models/best.onnx', providers=['CPUExecutionProvider']); print('Input:', [(i.name,i.shape,i.type) for i in s.get_inputs()]); print('Output:', [(o.name,o.shape,o.type) for o in s.get_outputs()])"
+python -c "import onnxruntime as ort; s=ort.InferenceSession(r'models/best.onnx', providers=['CPUExecutionProvider']); print('Input:', [(i.name,i.shape,i.type) for i in s.get_inputs()]); print('Output:', [(o.name,o.shape,o.type) for o in s.get_outputs()])"
 ```
 
 ## Model ONNX
 
-`algoritma_yolo/models/best.onnx` adalah model ekspor untuk inferensi ONNX. Informasi file dan graph yang tersedia:
+`models/best.onnx` adalah model ekspor untuk inferensi ONNX. Informasi file dan graph yang tersedia:
 
 | Atribut | Nilai |
 |---|---|
@@ -228,26 +268,22 @@ Output ONNX adalah tensor mentah model; gunakan Ultralytics atau post-processing
 Contoh inferensi dengan Ultralytics:
 
 ```powershell
-yolo predict model=algoritma_yolo/models/best.onnx source=gambar.jpg imgsz=512 conf=0.25
+yolo predict model=models/best.onnx source=gambar.jpg imgsz=512 conf=0.25
 ```
 
 ## Berkas Proyek Penting
 
 | Berkas/folder | Fungsi |
 |---|---|
-| `evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/weights/best.pt` | Bobot PyTorch default API dari run lengkap |
-| `evaluasi_performa/hasil_training/runs/semua_kelas_yolo26n_20261128_151503/results.csv` | Metrik training yang sudah tersimpan |
-| `evaluasi_performa/perbandingan_yolo11n-yolo26n/hasil/07_perbandingan_model/70_15_15/seg/yolo26n_seed0/weights/best.pt` | Checkpoint terpisah untuk evaluasi lima kelas GPU RTX 3050 |
-| `algoritma_yolo/models/best.pt` | Bobot lama yang dipertahankan dan tidak ditimpa |
-| `algoritma_yolo/models/best.onnx` | Ekspor ONNX |
-| `start_train.py` | Entry point training dari root proyek |
-| `algoritma_yolo/train_cli.py` | CLI training, validasi dataset, dan evaluasi |
-| `evaluasi_performa/start_eval.py` | Evaluasi model |
-| `dataset/split_dataset.py` | Validasi dan pemisahan dataset |
-| `dataset/dataset_gabungan.yaml` | Konfigurasi dataset evaluasi |
-| `fuzzy_sugeno/fuzzysugeno.py` | Mesin fuzzy utama |
-| `integrasi_dan_demonstrasi/vestcare_web/` | Frontend, backend, library, dan migrasi Supabase |
-| `dataset/dataset/` | Dataset sumber, pipeline, dan hasil olah; lihat `README.md` di folder tersebut |
-| `integrasi_dan_demonstrasi/hardware/arduino/` | Firmware perangkat |
-| `PETA_PROYEK.md` | Peta struktur proyek berbahasa Indonesia |
-| `PETA_PROYEK.md` | Peta bukti 37 butir checklist pengujian |
+| `models/best.pt` | Bobot PyTorch default untuk server |
+| `models/best.onnx` | Ekspor ONNX |
+| `train_semua.py` | Persiapan data gabungan dan training |
+| `start_train.py` | Entry point training |
+| `start_eval.py` | Evaluasi model |
+| `dataset_gabungan.yaml` | Konfigurasi dataset gabungan yang dibuat oleh training |
+| `fuzzysugeno.py` | Analisis urgensi dan pelacakan hasil |
+| `server.py` | Entry point server |
+| `server_rest_api.py` | REST API, inferensi, dan konfigurasi server |
+| `web/` | Frontend/dashboard |
+| `hardware/arduino/` | Firmware perangkat |
+| `vestcare-dataset/` | Pipeline dan dokumentasi pembuatan dataset |

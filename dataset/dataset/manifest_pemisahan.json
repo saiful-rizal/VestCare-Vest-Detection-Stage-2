@@ -1,0 +1,16 @@
+{
+  "primer": {
+    "lubang": 319,
+    "mobil": 200,
+    "motor": 220,
+    "orang": 126,
+    "pohon": 187
+  },
+  "sekunder": {
+    "kursi": 262,
+    "sepeda": 270,
+    "tangga": 232,
+    "tempat_sampah": 268,
+    "tiang_listrik": 236
+  }
+}

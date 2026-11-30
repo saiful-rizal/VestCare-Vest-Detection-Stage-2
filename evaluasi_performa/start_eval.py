@@ -33,9 +33,6 @@ if VENV_PYTHON.is_file() and os.path.normcase(sys.executable) != os.path.normcas
             )
         )
 
-if not any(arg == "--device" or arg.startswith("--device=") for arg in sys.argv[1:]):
-    sys.argv.extend(("--device", "0"))
-
 os.chdir(ROOT)
 
 
@@ -103,100 +100,6 @@ METRIC_COLUMNS = [
     "mask_p", "mask_r", "mask_f1", "mask_map50", "mask_map5095",
     "box_p", "box_r", "box_f1", "box_map50", "box_map5095",
 ]
-ACCOUNTABILITY_ITEMS = (
-    "Tujuan, skenario penggunaan, kelas target, tugas model, dan kriteria keberhasilan.",
-    "Sumber dataset, izin/lisensi, privasi, kriteria seleksi, jumlah gambar dan instance per kelas.",
-    "Definisi kelas, panduan anotasi box/mask, audit mutu label, dan penanganan objek ambigu/terpotong.",
-    "Proporsi train/val/test, unit pembagian, seed, duplikasi, dan pencegahan kebocoran antar-split.",
-    "Preprocessing, ukuran/resolusi, normalisasi, augmentasi, dan bukti augmentasi hanya pada train.",
-    "Arsitektur/tugas, checkpoint, konfigurasi, seed, versi library, perangkat, riwayat loss, dan pemilihan model.",
-    "Split evaluasi, confidence, IoU, jumlah sampel, rumus, serta apakah hasil dari satu run atau beberapa seed.",
-    "P/R/F1, mAP50 dan mAP50-95 per kelas untuk box/mask, confusion matrix, dan contoh kesalahan.",
-    "Pembedaan metrik objek berbasis IoU dari metrik kehadiran kelas tingkat-gambar.",
-    "Perintah, versi kode/dependensi, konfigurasi, checkpoint, log, CSV/JSON, grafik, dan lokasi artefak.",
-    "Latensi, FPS, ukuran/format model, perangkat target, batas confidence, kelas lemah, dan kondisi gagal.",
-    "Pemisahan konteks benchmark literatur dari hasil eksperimen lokal VestCare.",
-)
-
-
-def save_accountability_framework(output_dir: Path) -> Path:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    fig, axis = plt.subplots(figsize=(12, 9))
-    axis.set_xlim(0, 1)
-    axis.set_ylim(0, 1)
-    axis.axis("off")
-    axis.set_title(
-        "KERANGKA PERTANGGUNGJAWABAN EKSPERIMEN YOLO26 — VESTCARE",
-        fontsize=15,
-        fontweight="bold",
-        pad=18,
-    )
-    stages = (
-        ("1. KONTEKS LITERATUR", "Gunakan artikel sebagai konteks arsitektur/benchmark; jangan menganggap angkanya sebagai hasil VestCare."),
-        ("2. DATASET & ANOTASI", "Catat sumber/izin, kelas, kualitas label, preprocessing, augmentasi, proporsi split, dan audit kebocoran."),
-        ("3. TRAINING & CHECKPOINT", "Catat tugas/model, bobot awal, konfigurasi, seed, versi library, perangkat, loss, dan alasan memilih checkpoint."),
-        ("4. EVALUASI TERPISAH", "Laporkan confidence/IoU, P/R/F1 dan mAP per kelas untuk box/mask; pisahkan metrik objek dari tingkat-gambar."),
-        ("5. PENERAPAN & KETERBATASAN", "Ukur ms/gambar dan FPS pada perangkat target; dokumentasikan kelas lemah, kesalahan, dan batas penggunaan."),
-    )
-    top, height, gap = 0.86, 0.125, 0.035
-    for index, (heading, description) in enumerate(stages):
-        bottom = top - height
-        axis.add_patch(
-            plt.Rectangle(
-                (0.06, bottom), 0.88, height,
-                facecolor="#eef4fb", edgecolor="#315a7d", linewidth=1.2,
-            )
-        )
-        axis.text(0.085, top - 0.033, heading, fontsize=10, fontweight="bold",
-                  color="#193b56", va="center")
-        axis.text(0.085, bottom + 0.035, description, fontsize=8.5,
-                  color="#202020", va="center", wrap=True)
-        if index < len(stages) - 1:
-            axis.annotate(
-                "", xy=(0.5, bottom - gap + 0.006), xytext=(0.5, bottom - 0.002),
-                arrowprops={"arrowstyle": "->", "color": "#315a7d", "lw": 1.2},
-            )
-        top = bottom - gap
-    axis.text(
-        0.06, 0.035,
-        "Angka hasil VestCare harus berasal dari evaluasi dataset/checkpoint proyek, bukan benchmark publik.",
-        fontsize=8, color="#8b2f2f", wrap=True,
-    )
-    axis.text(
-        0.06, 0.005,
-        "Referensi: Sapkota et al., arXiv:2509.25164v5; Chakrabarty, arXiv:2601.12882v2 (tinjauan sekunder).",
-        fontsize=7, color="#404040", wrap=True,
-    )
-    fig.tight_layout()
-    path = output_dir / "5_kerangka_pertanggungjawaban.png"
-    fig.savefig(path, dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    return path
-
-
-def print_accountability_guide(output_dir: Path) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    lines = [
-        "DAFTAR PERTANGGUNGJAWABAN EKSPERIMEN VESTCARE",
-        *[f"{i}. {item}" for i, item in enumerate(ACCOUNTABILITY_ITEMS, start=1)],
-        "",
-        "Referensi:",
-        "1. Sapkota et al., YOLO26: Key Architectural Enhancements and Performance "
-        "Benchmarking for Real-Time Object Detection, arXiv:2509.25164v5.",
-        "2. Chakrabarty, YOLO26: An Analysis of NMS-Free End to End Framework for "
-        "Real-Time Object Detection, arXiv:2601.12882v2 (tinjauan sekunder).",
-        "Benchmark publik pada artikel bukan hasil evaluasi dataset VestCare.",
-    ]
-    guide_path = output_dir / "daftar_pertanggungjawaban.txt"
-    guide_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines))
-    print(f"\nDaftar tersimpan di: {guide_path}")
-    print(f"Diagram tersimpan di: {save_accountability_framework(output_dir / 'grafik')}")
 
 
 class Tee:
@@ -271,7 +174,9 @@ def list_split_images(data_yaml: str | Path, split: str) -> list[Path]:
     data, _ = read_dataset(data_yaml)
     root = Path(data.get("path", Path(data_yaml).parent))
     if not root.is_absolute():
-        root = Path(data_yaml).parent / root
+        yaml_root = (Path(data_yaml).parent / root).resolve()
+        project_root = (ROOT / root).resolve()
+        root = yaml_root if yaml_root.exists() else project_root
     raw_sources: Any = data.get(split)
     if raw_sources is None:
         raise ValueError(f"Split '{split}' tidak tersedia di {data_yaml}")
@@ -311,7 +216,13 @@ def list_split_images(data_yaml: str | Path, split: str) -> list[Path]:
 
 def label_path_for_image(image: str | Path) -> Path:
     image = Path(image)
-    return image.parent.parent / "labels" / f"{image.stem}.txt"
+    images_dir = next(
+        (parent for parent in image.parents if parent.name == "images"),
+        None,
+    )
+    if images_dir is None:
+        raise ValueError(f"Folder 'images' tidak ditemukan pada path gambar: {image}")
+    return images_dir.parent / "labels" / image.relative_to(images_dir).with_suffix(".txt")
 
 
 def read_ground_truth_classes(image: str | Path) -> set[int]:
@@ -581,6 +492,9 @@ def analyze_image_errors(
     return {
         "gambar_test": len(images),
         "salah_tingkat_gambar": len(errors),
+        "tp_tingkat_gambar": tp,
+        "fp_tingkat_gambar": fp,
+        "fn_tingkat_gambar": fn,
         "akurasi_tingkat_gambar": round(1 - len(errors) / len(images), 4),
         "presisi_mikro_gambar": round(precision, 4),
         "recall_mikro_gambar": round(recall, 4),
@@ -751,11 +665,6 @@ def main() -> None:
         metavar="DIR",
         help="folder penyimpanan hasil evaluasi (alias: --hasil)",
     )
-    parser.add_argument(
-        "--panduan",
-        action="store_true",
-        help="cetak daftar pertanggungjawaban dan buat diagram tanpa evaluasi model",
-    )
     parser.add_argument("--imgsz", type=int, default=512)
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--conf", type=float, default=0.25)
@@ -763,10 +672,6 @@ def main() -> None:
     parser.add_argument("--n-kecepatan", type=int, default=100)
     parser.add_argument("--device", default=None)
     args: EvalArgs = parser.parse_args(namespace=EvalArgs())
-
-    if args.panduan:
-        print_accountability_guide(args.out)
-        return
 
     if args.imgsz < 1 or args.batch < 1 or args.contoh < 0 or args.n_kecepatan < 1:
         raise SystemExit("--imgsz, --batch, dan --n-kecepatan harus positif; --contoh tidak boleh negatif.")
@@ -865,6 +770,7 @@ def main() -> None:
             "RINGKASAN AKURASI",
             f"Model: {model_path} | Split: {title_split} | gambar: {len(images)}",
             "",
+            "METRIK OBJEK YOLO (nilai rasio 0-1; bukan persentase)",
             f"{'':<6}{'P':>8}{'R':>8}{'F1':>8}{'mAP50':>8}{'mAP50-95':>10}",
         ]
         for kind, label in (("mask", "MASK"), ("box", "KOTAK")):
@@ -891,19 +797,38 @@ def main() -> None:
             lines.append(f"{row['kelas']:<12} mask: {values[0]} | box: {values[1]}")
         lines.extend([
             "",
-            f"Akurasi tingkat-gambar (conf>={args.conf}): "
+            f"PERHITUNGAN TINGKAT-GAMBAR (kelas hadir per gambar, conf>={args.conf})",
+            f"TP={errors['tp_tingkat_gambar']} FP={errors['fp_tingkat_gambar']} "
+            f"FN={errors['fn_tingkat_gambar']}",
+            f"Presisi mikro = TP/(TP+FP) = {errors['tp_tingkat_gambar']}/"
+            f"({errors['tp_tingkat_gambar']}+{errors['fp_tingkat_gambar']}) = "
+            f"{errors['presisi_mikro_gambar']:.4f} "
+            f"({errors['presisi_mikro_gambar'] * 100:.2f}%)",
+            f"Recall mikro = TP/(TP+FN) = {errors['tp_tingkat_gambar']}/"
+            f"({errors['tp_tingkat_gambar']}+{errors['fn_tingkat_gambar']}) = "
+            f"{errors['recall_mikro_gambar']:.4f} "
+            f"({errors['recall_mikro_gambar'] * 100:.2f}%)",
+            f"F1 mikro = 2*P*R/(P+R) = {errors['f1_mikro_gambar']:.4f} "
+            f"({errors['f1_mikro_gambar'] * 100:.2f}%) | "
+            f"F1 makro = {errors['f1_makro_gambar']:.4f} "
+            f"({errors['f1_makro_gambar'] * 100:.2f}%)",
+            f"Akurasi exact-match gambar = (N-salah)/N = "
+            f"({len(images)}-{errors['salah_tingkat_gambar']})/{len(images)} = "
             f"{errors['akurasi_tingkat_gambar']:.4f} "
-            f"({len(images) - errors['salah_tingkat_gambar']}/{len(images)} benar)",
-            f"P {errors['presisi_mikro_gambar']:.4f} R {errors['recall_mikro_gambar']:.4f} "
-            f"F1-mikro {errors['f1_mikro_gambar']:.4f} F1-makro {errors['f1_makro_gambar']:.4f}",
+            f"({errors['akurasi_tingkat_gambar'] * 100:.2f}%)",
+            "Catatan: hitungan TP/FP/FN di atas menilai keberadaan kelas per gambar; "
+            "P/R YOLO di tabel menilai deteksi objek dengan pencocokan IoU.",
             "",
-            "AKURASI TINGKAT-GAMBAR PER KELAS (TP | FP | FN | TN | akurasi | F1)",
+            "PER KELAS (TP | FP | FN | TN | presisi | recall | F1)",
         ])
         for row in errors["per_kelas"]:
             lines.append(
-                f"{row['kelas']:<12} {row['TP']:>5} | {row['FP']:>5} | "
-                f"{row['FN']:>5} | {row['TN']:>5} | {row['akurasi_gambar']:.4f} | "
-                f"{row['f1_gambar']:.4f}"
+                f"{row['kelas']:<12} TP={row['TP']} FP={row['FP']} "
+                f"FN={row['FN']} TN={row['TN']} | "
+                f"P={row['TP']}/({row['TP']}+{row['FP']})="
+                f"{row['presisi_gambar']:.4f} | "
+                f"R={row['TP']}/({row['TP']}+{row['FN']})="
+                f"{row['recall_gambar']:.4f} | F1={row['f1_gambar']:.4f}"
             )
         lines.extend([
             "",

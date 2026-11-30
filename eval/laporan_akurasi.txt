@@ -1,0 +1,36 @@
+RINGKASAN AKURASI
+Model: C:\Users\DELL\Downloads\VestCare-Vest-Detection-Stage-2 (1)\VestCare-Vest-Detection-Stage-2\evaluasi_performa\perbandingan_yolo11n-yolo26n\hasil\07_perbandingan_model\70_15_15\seg\yolo26n_seed0\weights\best.pt | Split: val | gambar: 157
+
+METRIK OBJEK YOLO (nilai rasio 0-1; bukan persentase)
+             P       R      F1   mAP50  mAP50-95
+MASK    0.4980  0.5826  0.5370  0.4842    0.2558
+KOTAK   0.6145  0.6154  0.6149  0.5781    0.3218
+
+METRIK DETEKSI PER KELAS (P | R | F1 | mAP50 | mAP50-95)
+pohon        mask: 0.8863 | 0.8571 | 0.8715 | 0.8901 | 0.5446 | box: 0.9229 | 0.8550 | 0.8876 | 0.9075 | 0.5660
+lubang       mask: 0.3885 | 0.3459 | 0.3660 | 0.2563 | 0.0922 | box: 0.5482 | 0.2966 | 0.3849 | 0.2981 | 0.1144
+orang        mask: 0.2272 | 0.3333 | 0.2702 | 0.1774 | 0.0596 | box: 0.3356 | 0.3939 | 0.3624 | 0.2936 | 0.1079
+motor        mask: 0.5462 | 0.6591 | 0.5973 | 0.5617 | 0.3544 | box: 0.7077 | 0.7500 | 0.7282 | 0.7392 | 0.4531
+mobil        mask: 0.4419 | 0.7176 | 0.5470 | 0.5357 | 0.2279 | box: 0.5582 | 0.7812 | 0.6512 | 0.6518 | 0.3677
+
+PERHITUNGAN TINGKAT-GAMBAR (kelas hadir per gambar, conf>=0.25)
+TP=144 FP=11 FN=13
+Presisi mikro = TP/(TP+FP) = 144/(144+11) = 0.9290 (92.90%)
+Recall mikro = TP/(TP+FN) = 144/(144+13) = 0.9172 (91.72%)
+F1 mikro = 2*P*R/(P+R) = 0.9231 (92.31%) | F1 makro = 0.9242 (92.42%)
+Akurasi exact-match gambar = (N-salah)/N = (157-17)/157 = 0.8917 (89.17%)
+Catatan: hitungan TP/FP/FN di atas menilai keberadaan kelas per gambar; P/R YOLO di tabel menilai deteksi objek dengan pencocokan IoU.
+
+PER KELAS (TP | FP | FN | TN | presisi | recall | F1)
+pohon        TP=26 FP=0 FN=2 TN=129 | P=26/(26+0)=1.0000 | R=26/(26+2)=0.9286 | F1=0.9630
+lubang       TP=38 FP=0 FN=10 TN=109 | P=38/(38+0)=1.0000 | R=38/(38+10)=0.7917 | F1=0.8837
+orang        TP=17 FP=3 FN=1 TN=136 | P=17/(17+3)=0.8500 | R=17/(17+1)=0.9444 | F1=0.8947
+motor        TP=33 FP=3 FN=0 TN=121 | P=33/(33+3)=0.9167 | R=33/(33+0)=1.0000 | F1=0.9565
+mobil        TP=30 FP=5 FN=0 TN=122 | P=30/(30+5)=0.8571 | R=30/(30+0)=1.0000 | F1=0.9231
+
+Kecepatan: 87.47 ms/gambar (~11.4 FPS)
+
+REFERENSI (konteks literatur; bukan angka hasil proyek)
+Sapkota et al., YOLO26: Key Architectural Enhancements and Performance Benchmarking for Real-Time Object Detection, arXiv:2509.25164v5.
+Chakrabarty, YOLO26: An Analysis of NMS-Free End to End Framework for Real-Time Object Detection, arXiv:2601.12882v2 (tinjauan sekunder).
+Log lengkap: eval\evaluation_20261130_194435.log
