@@ -170,8 +170,19 @@ CPU. Opsi panjang tetap tersedia, misalnya `--task detect`. Hasil tersimpan di
 Evaluasi memakai `start_eval.py`. Opsi dataset dan split dapat dilihat dengan:
 
 ```powershell
+python start_eval.py --help
 python evaluasi_performa/start_eval.py --help
 ```
+
+Untuk menampilkan checklist pertanggungjawaban dan membuat diagram tanpa
+menjalankan evaluasi model:
+
+```powershell
+python start_eval.py --panduan --hasil eval_panduan
+```
+
+Perintah ini mencetak daftar di terminal dan menyimpan `daftar_pertanggungjawaban.txt`
+serta `grafik/5_kerangka_pertanggungjawaban.png` di folder yang ditentukan.
 
 Secara default evaluasi memakai `dataset/dataset_gabungan.yaml`, split `val`, dan checkpoint YOLO26n-seg hasil run GPU RTX 3050. Untuk split test, gunakan `--split test`. Jika perlu memilih checkpoint lain secara eksplisit, gunakan `--model <path-best.pt>`; urutan kelas checkpoint harus sama dengan dataset.
 

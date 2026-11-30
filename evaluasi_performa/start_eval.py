@@ -103,6 +103,100 @@ METRIC_COLUMNS = [
     "mask_p", "mask_r", "mask_f1", "mask_map50", "mask_map5095",
     "box_p", "box_r", "box_f1", "box_map50", "box_map5095",
 ]
+ACCOUNTABILITY_ITEMS = (
+    "Tujuan, skenario penggunaan, kelas target, tugas model, dan kriteria keberhasilan.",
+    "Sumber dataset, izin/lisensi, privasi, kriteria seleksi, jumlah gambar dan instance per kelas.",
+    "Definisi kelas, panduan anotasi box/mask, audit mutu label, dan penanganan objek ambigu/terpotong.",
+    "Proporsi train/val/test, unit pembagian, seed, duplikasi, dan pencegahan kebocoran antar-split.",
+    "Preprocessing, ukuran/resolusi, normalisasi, augmentasi, dan bukti augmentasi hanya pada train.",
+    "Arsitektur/tugas, checkpoint, konfigurasi, seed, versi library, perangkat, riwayat loss, dan pemilihan model.",
+    "Split evaluasi, confidence, IoU, jumlah sampel, rumus, serta apakah hasil dari satu run atau beberapa seed.",
+    "P/R/F1, mAP50 dan mAP50-95 per kelas untuk box/mask, confusion matrix, dan contoh kesalahan.",
+    "Pembedaan metrik objek berbasis IoU dari metrik kehadiran kelas tingkat-gambar.",
+    "Perintah, versi kode/dependensi, konfigurasi, checkpoint, log, CSV/JSON, grafik, dan lokasi artefak.",
+    "Latensi, FPS, ukuran/format model, perangkat target, batas confidence, kelas lemah, dan kondisi gagal.",
+    "Pemisahan konteks benchmark literatur dari hasil eksperimen lokal VestCare.",
+)
+
+
+def save_accountability_framework(output_dir: Path) -> Path:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    fig, axis = plt.subplots(figsize=(12, 9))
+    axis.set_xlim(0, 1)
+    axis.set_ylim(0, 1)
+    axis.axis("off")
+    axis.set_title(
+        "KERANGKA PERTANGGUNGJAWABAN EKSPERIMEN YOLO26 — VESTCARE",
+        fontsize=15,
+        fontweight="bold",
+        pad=18,
+    )
+    stages = (
+        ("1. KONTEKS LITERATUR", "Gunakan artikel sebagai konteks arsitektur/benchmark; jangan menganggap angkanya sebagai hasil VestCare."),
+        ("2. DATASET & ANOTASI", "Catat sumber/izin, kelas, kualitas label, preprocessing, augmentasi, proporsi split, dan audit kebocoran."),
+        ("3. TRAINING & CHECKPOINT", "Catat tugas/model, bobot awal, konfigurasi, seed, versi library, perangkat, loss, dan alasan memilih checkpoint."),
+        ("4. EVALUASI TERPISAH", "Laporkan confidence/IoU, P/R/F1 dan mAP per kelas untuk box/mask; pisahkan metrik objek dari tingkat-gambar."),
+        ("5. PENERAPAN & KETERBATASAN", "Ukur ms/gambar dan FPS pada perangkat target; dokumentasikan kelas lemah, kesalahan, dan batas penggunaan."),
+    )
+    top, height, gap = 0.86, 0.125, 0.035
+    for index, (heading, description) in enumerate(stages):
+        bottom = top - height
+        axis.add_patch(
+            plt.Rectangle(
+                (0.06, bottom), 0.88, height,
+                facecolor="#eef4fb", edgecolor="#315a7d", linewidth=1.2,
+            )
+        )
+        axis.text(0.085, top - 0.033, heading, fontsize=10, fontweight="bold",
+                  color="#193b56", va="center")
+        axis.text(0.085, bottom + 0.035, description, fontsize=8.5,
+                  color="#202020", va="center", wrap=True)
+        if index < len(stages) - 1:
+            axis.annotate(
+                "", xy=(0.5, bottom - gap + 0.006), xytext=(0.5, bottom - 0.002),
+                arrowprops={"arrowstyle": "->", "color": "#315a7d", "lw": 1.2},
+            )
+        top = bottom - gap
+    axis.text(
+        0.06, 0.035,
+        "Angka hasil VestCare harus berasal dari evaluasi dataset/checkpoint proyek, bukan benchmark publik.",
+        fontsize=8, color="#8b2f2f", wrap=True,
+    )
+    axis.text(
+        0.06, 0.005,
+        "Referensi: Sapkota et al., arXiv:2509.25164v5; Chakrabarty, arXiv:2601.12882v2 (tinjauan sekunder).",
+        fontsize=7, color="#404040", wrap=True,
+    )
+    fig.tight_layout()
+    path = output_dir / "5_kerangka_pertanggungjawaban.png"
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def print_accountability_guide(output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "DAFTAR PERTANGGUNGJAWABAN EKSPERIMEN VESTCARE",
+        *[f"{i}. {item}" for i, item in enumerate(ACCOUNTABILITY_ITEMS, start=1)],
+        "",
+        "Referensi:",
+        "1. Sapkota et al., YOLO26: Key Architectural Enhancements and Performance "
+        "Benchmarking for Real-Time Object Detection, arXiv:2509.25164v5.",
+        "2. Chakrabarty, YOLO26: An Analysis of NMS-Free End to End Framework for "
+        "Real-Time Object Detection, arXiv:2601.12882v2 (tinjauan sekunder).",
+        "Benchmark publik pada artikel bukan hasil evaluasi dataset VestCare.",
+    ]
+    guide_path = output_dir / "daftar_pertanggungjawaban.txt"
+    guide_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    print(f"\nDaftar tersimpan di: {guide_path}")
+    print(f"Diagram tersimpan di: {save_accountability_framework(output_dir / 'grafik')}")
 
 
 class Tee:
@@ -650,8 +744,17 @@ def main() -> None:
     )
     parser.add_argument(
         "--out",
+        "--hasil",
+        dest="out",
         type=Path,
         default=RESULTS_DIR / "hasil_08",
+        metavar="DIR",
+        help="folder penyimpanan hasil evaluasi (alias: --hasil)",
+    )
+    parser.add_argument(
+        "--panduan",
+        action="store_true",
+        help="cetak daftar pertanggungjawaban dan buat diagram tanpa evaluasi model",
     )
     parser.add_argument("--imgsz", type=int, default=512)
     parser.add_argument("--batch", type=int, default=1)
@@ -660,6 +763,10 @@ def main() -> None:
     parser.add_argument("--n-kecepatan", type=int, default=100)
     parser.add_argument("--device", default=None)
     args: EvalArgs = parser.parse_args(namespace=EvalArgs())
+
+    if args.panduan:
+        print_accountability_guide(args.out)
+        return
 
     if args.imgsz < 1 or args.batch < 1 or args.contoh < 0 or args.n_kecepatan < 1:
         raise SystemExit("--imgsz, --batch, dan --n-kecepatan harus positif; --contoh tidak boleh negatif.")
